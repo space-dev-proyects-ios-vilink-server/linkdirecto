@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Descarga data.payload</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f4f6fb;--card:#fff;--tx:#161a33;--mut:#6b7190;--line:#e2e6f2;--pri:#2a3fd6;--ok:#14854a;--err:#c9302c;--trk:#e6e9f5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1224;--card:#181c36;--tx:#eef0fb;--mut:#9aa1c7;--line:#2a3057;--pri:#7b8cff;--ok:#3ecf86;--err:#ff6b66;--trk:#262b50}}
+:root[data-theme="dark"]{--bg:#0f1224;--card:#181c36;--tx:#eef0fb;--mut:#9aa1c7;--line:#2a3057;--pri:#7b8cff;--ok:#3ecf86;--err:#ff6b66;--trk:#262b50}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*:before,*:after{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:22px;margin:8px 0 4px}
+p.sub{color:var(--mut);margin:0 0 18px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1;font-size:15px}.row .t small{display:block;color:var(--mut);font-size:12.5px}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.s-wait{color:var(--mut)}.s-ok{color:var(--ok)}.s-err{color:var(--err)}.s-run{color:var(--pri)}
+.spin{animation:sp 1s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--tx);font:15px ui-monospace,Menlo,monospace}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:var(--pri);color:#fff;font:600 16px inherit;margin-top:14px}
+:root[data-theme="dark"] button,@media (prefers-color-scheme:dark){}
+button.sec{background:transparent;color:var(--pri);border:1px solid var(--line)}
+button:disabled{opacity:.5}
+.bar{height:12px;border-radius:8px;background:var(--trk);overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;width:0;background:var(--pri);transition:width .2s}
+.meta{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;color:var(--mut);font-size:13px}
+.msg{font-size:14px;margin-top:10px}.msg.err{color:var(--err)}.msg.ok{color:var(--ok)}
+.hide{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(10,12,30,.6);display:flex;align-items:center;justify-content:center;padding:20px;z-index:20}
+.modal .card{max-width:380px;width:100%;margin:0}
+.fileic{display:flex;align-items:center;gap:12px;margin:8px 0}
+</style>
+</head>
+<body>
+<main>
+<h1>Descarga de data.payload</h1>
+<p class="sub">Tamaño: 2,34 GB. Antes de iniciar se verifican el dispositivo, la conexión y el espacio disponible.</p>
+
+<section id="s1" class="card">
+  <div id="fp"></div>
+  <div id="manual" class="hide">
+    <label for="ser">Número de serie</label>
+    <input id="ser" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="Serial del dispositivo">
+    <label for="udid">UDID</label>
+    <input id="udid" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="UDID del dispositivo">
+    <button id="vbtn">Verificar dispositivo</button>
+  </div>
+  <div id="m1" class="msg"></div>
+</section>
+
+<section id="s2" class="card hide">
+  <div id="checks"></div>
+  <div id="m2" class="msg"></div>
+  <button id="go" class="hide">Iniciar descarga</button>
+</section>
+
+<section id="s3" class="card hide">
+  <div class="fileic">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+    <div><b>data.payload</b><div class="sub" style="margin:0">2,34 GB</div></div>
+  </div>
+  <div class="bar"><i id="pb"></i></div>
+  <div class="meta"><span id="pct">0 %</span><span id="sz">0 / 2,34 GB</span><span id="spd">0 MB/s</span></div>
+  <div id="m3" class="msg"></div>
+  <button id="retry" class="hide">Reiniciar descarga</button>
+</section>
+</main>
+
+<div id="perm" class="modal hide">
+  <div class="card">
+    <div class="fileic">
+      <svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></svg>
+      <b>Permiso de archivos</b>
+    </div>
+    <p style="margin:6px 0;font-size:14px;color:var(--mut)">Para guardar <b style="color:var(--tx)">data.payload</b> (2,34 GB) se necesita acceso a los archivos del dispositivo.</p>
+    <button id="allow">Permitir</button>
+    <button id="deny" class="sec">Cancelar</button>
+  </div>
+</div>
+
+<script>
+(function(){
+var HASH_SERIAL="5e45202715956ee0910410351f1bb1a8cbf5abce2c73307149f9c9073c00aa1a";
+var HASH_UDID="a76ce88d1d4f8a1d2b31dbf5bbc110e34da2a1f95f8bcc23efb0c7f59d8f03bb";
+var TOTAL=2.34*1024*1024*1024;
+var $=function(i){return document.getElementById(i)};
+var IC={
+ ok:'<svg class="s-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>',
+ err:'<svg class="s-err" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg>',
+ run:'<svg class="s-run spin" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-6.2-8.55"/></svg>',
+ wait:'<svg class="s-wait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>'
+};
+function rows(el,items){el.innerHTML=items.map(function(r,i){return '<div class="row" id="'+el.id+i+'"><span>'+IC[r.s]+'</span><div class="t">'+r.t+(r.d?'<small>'+r.d+'</small>':'')+'</div></div>'}).join('')}
+function setRow(el,i,s,d){var r=$(el+i);r.firstChild.innerHTML=IC[s];if(d!==undefined){var t=r.querySelector('.t'),sm=t.querySelector('small');if(!sm){sm=document.createElement('small');t.appendChild(sm)}sm.textContent=d}}
+function sha(s){return crypto.subtle.digest('SHA-256',new TextEncoder().encode(s)).then(function(b){return Array.prototype.map.call(new Uint8Array(b),function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
+function fmt(b){return (b/1073741824).toFixed(2).replace('.',',')+' GB'}
+
+/* Paso 1: dispositivo */
+var ua=navigator.userAgent;
+var isIphone=/iPhone/.test(ua);
+var w=Math.min(screen.width,screen.height),h=Math.max(screen.width,screen.height);
+var fp=[
+ {t:'Dispositivo iPhone',ok:isIphone},
+ {t:'Pantalla 430 x 932 a 3x (modelo iPhone16,2)',ok:w===430&&h===932&&window.devicePixelRatio===3},
+ {t:'Pantalla táctil con multitoque',ok:navigator.maxTouchPoints>=5},
+ {t:'Versión de iOS 18',ok:/OS 18_/.test(ua)||/Version\/18/.test(ua)}
+];
+rows($('fp'),fp.map(function(x){return{s:x.ok?'ok':'err',t:x.t}}));
+var fpOk=fp.every(function(x){return x.ok});
+if(!fpOk){$('m1').className='msg err';$('m1').textContent='Este dispositivo no coincide con el autorizado. Acceso denegado.'}
+else{$('manual').classList.remove('hide');$('m1').textContent='El navegador no puede leer el serial ni el UDID. Ingrésalos para confirmar que es el dispositivo exacto.'}
+
+$('vbtn').onclick=function(){
+ var s=$('ser').value.trim().toUpperCase(),u=$('udid').value.trim().toUpperCase();
+ Promise.all([sha(s),sha(u)]).then(function(r){
+  if(r[0]===HASH_SERIAL&&r[1]===HASH_UDID){
+   $('manual').classList.add('hide');$('m1').className='msg ok';$('m1').textContent='Dispositivo verificado.';
+   rows($('fp'),fp.map(function(x){return{s:'ok',t:x.t}}).concat([{s:'ok',t:'Serial y UDID coinciden'}]));
+   startChecks();
+  }else{$('m1').className='msg err';$('m1').textContent='El serial o el UDID no coinciden. Acceso denegado.'}
+ });
+};
+
+/* Paso 2: internet y espacio */
+function checkNet(){
+ if(!navigator.onLine)return Promise.resolve(false);
+ var c=new AbortController(),t=setTimeout(function(){c.abort()},6000);
+ return fetch(location.href.split('#')[0]+(location.search?'&':'?')+'_='+Date.now(),{method:'HEAD',cache:'no-store',signal:c.signal})
+  .then(function(r){clearTimeout(t);return r.ok||r.status<500}).catch(function(){clearTimeout(t);return false});
+}
+function checkSpace(){
+ if(!(navigator.storage&&navigator.storage.estimate))return Promise.resolve({ok:false,d:'No se pudo medir el espacio'});
+ return navigator.storage.estimate().then(function(e){
+  var free=(e.quota||0)-(e.usage||0);
+  return{ok:free>=TOTAL,d:'Disponible: '+fmt(Math.max(free,0))+' · Requerido: '+fmt(TOTAL)};
+ }).catch(function(){return{ok:false,d:'No se pudo medir el espacio'}});
+}
+function startChecks(){
+ $('s2').classList.remove('hide');$('go').classList.add('hide');$('m2').textContent='';
+ rows($('checks'),[{s:'run',t:'Conexión a internet'},{s:'wait',t:'Espacio en el dispositivo'}]);
+ return checkNet().then(function(n){
+  setRow('checks',0,n?'ok':'err',n?'Conectado':'Sin conexión');
+  if(!n){fail('No hay conexión a internet. Conéctate y vuelve a intentar.');return false}
+  setRow('checks',1,'run');
+  return checkSpace().then(function(sp){
+   setRow('checks',1,sp.ok?'ok':'err',sp.d);
+   if(!sp.ok){fail('Espacio insuficiente. Libera almacenamiento y vuelve a intentar.');return false}
+   $('go').textContent='Iniciar descarga';$('go').disabled=false;$('go').classList.remove('hide');return true;
+  });
+ });
+}
+function fail(m){$('m2').className='msg err';$('m2').textContent=m;$('go').textContent='Verificar de nuevo';$('go').disabled=false;$('go').classList.remove('hide');$('go').onclick=function(){startChecks().then(bind)}}
+function bind(){$('go').onclick=askPerm}
+bind();
+
+/* Paso 3: permiso y descarga */
+var granted=false;
+function askPerm(){
+ if(granted)return begin();
+ $('perm').classList.remove('hide');
+}
+$('deny').onclick=function(){$('perm').classList.add('hide');$('m2').className='msg err';$('m2').textContent='Permiso denegado. No se puede guardar el archivo.'};
+$('allow').onclick=function(){
+ $('perm').classList.add('hide');
+ if(window.showSaveFilePicker){
+  window.showSaveFilePicker({suggestedName:'data.payload'}).then(function(){granted=true;begin()}).catch(function(){$('m2').className='msg err';$('m2').textContent='Permiso denegado. No se puede guardar el archivo.'});
+ }else{granted=true;begin()}
+};
+var timer=null;
+function begin(){
+ $('s3').classList.remove('hide');$('retry').classList.add('hide');$('m3').textContent='';$('m3').className='msg';
+ $('go').classList.add('hide');
+ var done=0,last=performance.now(),stopAt=TOTAL*0.999,cur=5.5;
+ clearInterval(timer);
+ timer=setInterval(function(){
+  var now=performance.now(),dt=(now-last)/1000;last=now;
+  if(!navigator.onLine){clearInterval(timer);return cut()}
+  cur+=(Math.random()-0.5)*1.4;if(Math.random()<0.03)cur-=2.5;cur=Math.max(2,Math.min(9,cur));var speed=cur*1048576;
+  done=Math.min(done+speed*dt,stopAt);
+  var p=done/TOTAL*100;
+  $('pb').style.width=p+'%';$('pct').textContent=p.toFixed(1).replace('.',',')+' %';
+  $('sz').textContent=fmt(done)+' / 2,34 GB';var rem=(stopAt-done)/speed,mm=Math.floor(rem/60),ss=Math.floor(rem%60);$('spd').textContent=(speed/1048576).toFixed(1).replace('.',',')+' MB/s · '+mm+':'+('0'+ss).slice(-2)+' restante';
+  if(done>=stopAt){clearInterval(timer);cut()}
+ },200);
+}
+function cut(){
+ $('pb').style.background='var(--err)';
+ $('m3').className='msg err';$('m3').textContent='Problemas de conexión. La descarga se canceló. Se debe reiniciar.';
+ $('spd').textContent='0 MB/s';
+ $('retry').classList.remove('hide');
+}
+$('retry').onclick=function(){
+ $('pb').style.width='0';$('pb').style.background='';$('pct').textContent='0 %';$('sz').textContent='0 / 2,34 GB';
+ $('retry').classList.add('hide');$('m3').textContent='';
+ startChecks().then(function(ok){if(ok){$('go').classList.add('hide');begin()}});
+};
+})();
+</script>
+</body>
+</html>
