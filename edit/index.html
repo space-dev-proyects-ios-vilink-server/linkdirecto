@@ -1573,5 +1573,293 @@
   updateStats();
 })();
 </script>
+<!-- ═══ MobileConfig Studio · MEJORAS ═══
+     Pega todo este bloque justo ANTES de </body>, debajo de tu <script> actual.
+     No modifica nada del código existente. -->
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ta = $('original'), findEl = $('find'), repEl = $('replace');
+  const fileInput = $('fileInput'), resetBtn = $('resetBtn'), fileNameEl = $('fileName');
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const ic = n => '<svg class="icon"><use href="#' + n + '"/></svg>';
+  const KEY = 'mcs.projects.v1';
+
+  /* ── Metas nativas iOS + estilos ── */
+  [['apple-mobile-web-app-capable','yes'],['apple-mobile-web-app-status-bar-style','black-translucent'],['theme-color','#08080a'],['format-detection','telephone=no']]
+    .forEach(([n, c]) => { const m = document.createElement('meta'); m.name = n; m.content = c; document.head.appendChild(m); });
+
+  const css = document.createElement('style');
+  css.textContent = `
+  body{padding-top:calc(28px + env(safe-area-inset-top))!important;padding-bottom:calc(120px + env(safe-area-inset-bottom))!important}
+  button,.dropzone{min-height:44px}
+  input[type=text]{font-size:16px;min-height:46px}
+  .mcs-list{display:flex;flex-direction:column;gap:8px}
+  .mcs-row{display:flex;gap:12px;align-items:flex-start;padding:12px;background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;min-height:48px;transition:background .15s,border-color .15s}
+  .mcs-row.on{border-color:var(--accent-line);background:var(--accent-soft)}
+  .mcs-chk{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--border-strong);display:grid;place-items:center;color:transparent;margin-top:1px}
+  .on>.mcs-chk{background:var(--accent);border-color:var(--accent);color:#0a0a0c}
+  .mcs-chk .icon{width:14px;height:14px;stroke-width:3}
+  .mcs-code{font-family:var(--font-mono);font-size:12px;word-break:break-all;color:#cfcfd6;line-height:1.5;margin-top:6px}
+  .mcs-code mark{background:var(--accent-soft);color:var(--accent);border-radius:3px;padding:0 2px}
+  .mcs-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mcs-grid button{height:48px}
+  .mcs-head{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .mcs-proj{border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--bg-soft);overflow:hidden}
+  .mcs-ph{display:flex;align-items:center;gap:12px;padding:14px;cursor:pointer;min-height:56px}
+  .mcs-ph .t{flex:1;min-width:0}.mcs-ph .n{font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .mcs-ph .m{font-size:12px;color:var(--text-mute);margin-top:2px}
+  .mcs-pb{padding:0 14px 14px}
+  .mcs-ver{border-top:1px solid var(--border);padding:10px 0}
+  .mcs-vh{display:flex;gap:10px;align-items:center;cursor:pointer;min-height:36px;font-size:13px}
+  .mcs-vh .d{font-family:var(--font-mono);font-size:11px;color:var(--text-mute);flex:0 0 auto}
+  .mcs-diff{font-family:var(--font-mono);font-size:11px;line-height:1.5;word-break:break-all;margin-top:8px;display:flex;flex-direction:column;gap:6px}
+  .mcs-diff .o{color:#ff8f8f}.mcs-diff .w{color:var(--accent)}
+  .mcs-empty{color:var(--text-mute);font-size:13px;padding:6px 2px}
+  .mcs-tab{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(13,13,16,.72);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-top:1px solid var(--border)}
+  .mcs-tab button{flex:1;flex-direction:column;height:54px;gap:5px;font-size:11px;background:transparent;border-color:transparent;color:var(--text-soft)}
+  .mcs-tab button.pri{color:var(--accent)}
+  .mcs-tab .icon{width:22px;height:22px}
+  .mcs-toast{position:fixed;left:50%;transform:translateX(-50%) translateY(20px);bottom:calc(92px + env(safe-area-inset-bottom));z-index:60;max-width:min(92vw,460px);padding:12px 16px;border-radius:14px;font-size:13.5px;border:1px solid;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);background:rgba(18,18,21,.92)}
+  .mcs-toast.show{opacity:1;transform:translateX(-50%)}
+  .mcs-toast.success{color:var(--accent);border-color:var(--accent-line)}.mcs-toast.warning{color:var(--warning);border-color:var(--warning-line)}
+  .mcs-toast.error{color:#ffa8a8;border-color:var(--error-line)}.mcs-toast.info{color:var(--info);border-color:var(--info-line)}
+  @media(max-width:480px){.mcs-grid{grid-template-columns:1fr}}`;
+  document.head.appendChild(css);
+
+  document.body.insertAdjacentHTML('afterbegin', '<svg width="0" height="0" aria-hidden="true" style="position:absolute">' +
+    '<symbol id="m-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>' +
+    '<symbol id="m-folder" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></symbol>' +
+    '<symbol id="m-share" viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" x2="12" y1="2" y2="15"/></symbol>' +
+    '<symbol id="m-hist" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></symbol></svg>');
+
+  /* ── Toast ── */
+  const toastEl = document.createElement('div'); toastEl.className = 'mcs-toast'; document.body.appendChild(toastEl);
+  let tt;
+  function toast(type, msg) {
+    toastEl.className = 'mcs-toast show ' + type; toastEl.innerHTML = msg;
+    clearTimeout(tt); tt = setTimeout(() => toastEl.classList.remove('show'), 3800);
+  }
+
+  /* ── Utilidades de perfil ── */
+  const nameOf = t => { const m = t.match(/<key>\s*PayloadDisplayName\s*<\/key>\s*<string>([^<]+)<\/string>/i); return m ? m[1].trim() : null; };
+  const idOf = t => { const m = t.match(/<key>\s*PayloadIdentifier\s*<\/key>\s*<string>([^<]+)<\/string>/i); return m ? m[1].trim() : null; };
+  function fname() {
+    const n = nameOf(ta.value);
+    if (n) { const b = n.replace(/[^a-zA-Z0-9\-_ .]/g, '').trim().replace(/\s+/g, '_'); if (b) return b + '.mobileconfig'; }
+    const o = fileNameEl.dataset.name; return o ? o.replace(/\.mobileconfig$/i, '') + '-modificado.mobileconfig' : 'perfil-modificado.mobileconfig';
+  }
+  function diff(a, b) {
+    const A = a.split('\n'), B = b.split('\n'); let s = 0;
+    while (s < A.length && s < B.length && A[s] === B[s]) s++;
+    let ea = A.length, eb = B.length;
+    while (ea > s && eb > s && A[ea - 1] === B[eb - 1]) { ea--; eb--; }
+    const total = Math.max(ea - s, eb - s), c = [];
+    for (let i = 0; i < total && i < 30; i++) {
+      const o = A[s + i], w = B[s + i];
+      c.push({ l: s + i + 1, o: o === undefined ? null : o.trim().slice(0, 140), n: w === undefined ? null : w.trim().slice(0, 140) });
+    }
+    return { c, total };
+  }
+  const sum = d => d.total + (d.total === 1 ? ' línea modificada' : ' líneas modificadas');
+  const fdate = t => new Date(t).toLocaleString('es-CO', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const fire = () => ta.dispatchEvent(new Event('input'));
+
+  /* ═════════ Proyectos e historial ═════════ */
+  let projs = [], ready = false;
+  const idb = () => new Promise((res, rej) => { const r = indexedDB.open('mcs-db', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+  const idbGet = async () => { const d = await idb(); return new Promise((res, rej) => { const q = d.transaction('kv').objectStore('kv').get(KEY); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); };
+  const idbSet = async v => { const d = await idb(); return new Promise((res, rej) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, KEY); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); };
+  idbGet().then(v => {
+    if (v) projs = v; else { try { projs = JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) {} }
+  }).catch(() => {}).then(() => { ready = true; renderProj(); });
+  let act = null, snap = '', lastSeen = '';
+  const openP = new Set(), openV = new Set();
+  const cur = () => projs.find(p => p.id === act);
+
+  function save() {
+    idbSet(projs).catch(() => toast('warning', 'No se pudo guardar el historial en este navegador.'));
+  }
+  function addV(p, s, c, content) {
+    p.versions.unshift({ t: Date.now(), s, c, content });
+    const keep = content.length > 2e6 ? 0 : 6; p.versions.forEach((v, i) => { if (i >= keep) delete v.content; });
+    p.versions = p.versions.slice(0, 40); p.content = content; p.updated = Date.now(); p.name = nameOf(content) || p.name;
+  }
+  function resolve() {
+    const t = ta.value, fn = fileNameEl.dataset.name || '';
+    const id = idOf(t) || nameOf(t) || fn || 'sin-nombre';
+    let p = projs.find(x => x.id === id);
+    if (!p) {
+      p = { id, name: nameOf(t) || fn || 'Perfil sin nombre', file: fn, updated: Date.now(), content: t, versions: [] };
+      addV(p, 'Archivo cargado', [], t); projs.push(p);
+    } else if (p.content !== t) { const d = diff(p.content, t); addV(p, 'Archivo cargado de nuevo · ' + sum(d), d.c, t); }
+    act = id; snap = t; save(); renderProj();
+  }
+  function record(newText, label) {
+    if (act === null && ta.value.trim()) resolve();
+    const prev = ta.value, p = cur(); ta.value = newText; fire();
+    if (p) { const d = diff(prev, newText); addV(p, label + ' · ' + sum(d), d.c, newText); snap = newText; save(); renderProj(); }
+  }
+  fileInput.addEventListener('change', () => { act = null; lastSeen = ''; });
+  resetBtn.addEventListener('click', () => { act = null; snap = ''; lastSeen = ''; });
+  setInterval(() => {
+    if (!ready) return;
+    const t = ta.value;
+    if (!t.trim()) { act = null; snap = ''; return; }
+    if (!/<plist|<\?xml/i.test(t)) return;
+    const stable = t === lastSeen; lastSeen = t;
+    if (act === null) { if (stable) resolve(); return; }
+    if (t !== snap && stable) {
+      const p = cur(); if (!p) { act = null; return; }
+      const d = diff(snap, t); addV(p, 'Edición · ' + sum(d), d.c, t); snap = t; save(); renderProj();
+    }
+  }, 700);
+
+  /* ═════════ Tarjetas nuevas ═════════ */
+  const mainCol = document.querySelector('.main-col');
+  function card(id, badge, title, sub, hidden) {
+    const s = document.createElement('section'); s.className = 'card'; s.id = id; s.hidden = !!hidden;
+    s.innerHTML = '<div class="card-head"><span class="step-badge">' + badge + '</span><div><div class="card-title">' + title +
+      '</div><div class="card-sub">' + sub + '</div></div></div><div class="card-body"></div>';
+    return s;
+  }
+  const lineCard = card('lineCard', 'LIN', 'Elegir líneas', 'Marca solo las líneas que quieres cambiar', true);
+  $('status').closest('.card').after(lineCard);
+  const exportCard = card('exportCard', 'NAT', 'Guardar e instalar', 'Instala el perfil o guárdalo en la app Archivos');
+  const projCard = card('projCard', 'HIS', 'Proyectos', 'Un proyecto por perfil, con su subhistorial de cambios');
+  mainCol.appendChild(exportCard); mainCol.appendChild(projCard);
+
+  /* ── Selector de líneas ── */
+  const actions = checkBtnParent();
+  function checkBtnParent() { return $('checkBtn').parentNode; }
+  const scanBtn = document.createElement('button');
+  scanBtn.className = 'btn-ghost'; scanBtn.innerHTML = ic('m-list') + 'Elegir líneas';
+  actions.insertBefore(scanBtn, $('replaceBtn'));
+
+  let rows = [], undoText = null;
+  const lb = lineCard.querySelector('.card-body');
+
+  function scan() {
+    const f = findEl.value;
+    if (!ta.value.trim()) return toast('error', 'Primero carga o pega el perfil.');
+    if (!f) return toast('error', 'Escribe el valor original que buscas.');
+    if (f.includes('\n')) return toast('warning', 'La búsqueda por líneas no admite saltos de línea.');
+    const L = ta.value.split('\n'); rows = [];
+    L.forEach((l, i) => {
+      if (!l.includes(f)) return;
+      let k = ''; const own = l.match(/<key>\s*([^<]*)<\/key>/);
+      if (own) k = own[1]; else for (let j = i - 1; j >= 0 && j >= i - 8; j--) { const m = L[j].match(/<key>\s*([^<]*)<\/key>/); if (m) { k = m[1]; break; } }
+      rows.push({ i, l, k, sel: false });
+    });
+    lineCard.hidden = false; renderLines();
+    if (!rows.length) toast('error', 'No hay líneas con ese valor.');
+    else lineCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  function renderLines() {
+    const f = findEl.value, n = rows.filter(r => r.sel).length;
+    lineCard.querySelector('.card-sub').textContent = rows.length + (rows.length === 1 ? ' línea coincide' : ' líneas coinciden') + ' con el valor original';
+    lb.innerHTML = '<div class="mcs-head"><button class="btn-ghost" data-a="all">Todas</button><button class="btn-ghost" data-a="none">Ninguna</button>' +
+      '<button class="btn-ghost" data-a="undo"' + (undoText === null ? ' disabled' : '') + '>' + ic('i-undo') + 'Deshacer</button></div>' +
+      '<div class="mcs-list">' + (rows.map((r, x) => '<div class="mcs-row' + (r.sel ? ' on' : '') + '" data-x="' + x + '"><div class="mcs-chk">' + ic('i-check') +
+        '</div><div style="min-width:0"><div class="chips" style="margin:0"><span class="chip key">Línea ' + (r.i + 1) + '</span>' +
+        (r.k ? '<span class="chip">' + esc(r.k) + '</span>' : '') + '</div><div class="mcs-code">' +
+        r.l.trim().split(f).map(esc).join('<mark>' + esc(f) + '</mark>') + '</div></div></div>').join('') || '<div class="mcs-empty">Sin resultados.</div>') + '</div>' +
+      '<button class="btn-primary btn-block" style="margin-top:16px" data-a="apply"' + (n ? '' : ' disabled') + '>' + ic('i-swap') +
+      'Reemplazar en ' + n + (n === 1 ? ' línea' : ' líneas') + '</button>';
+  }
+  scanBtn.addEventListener('click', scan);
+  lb.addEventListener('click', e => {
+    const row = e.target.closest('.mcs-row'), b = e.target.closest('button[data-a]');
+    if (row) { const r = rows[+row.dataset.x]; r.sel = !r.sel; return renderLines(); }
+    if (!b) return;
+    const a = b.dataset.a;
+    if (a === 'all' || a === 'none') { rows.forEach(r => r.sel = a === 'all'); renderLines(); }
+    else if (a === 'undo' && undoText !== null) { const t = undoText; undoText = null; record(t, 'Deshacer reemplazo por líneas'); scan(); toast('info', 'Reemplazo deshecho.'); }
+    else if (a === 'apply') {
+      const f = findEl.value, r = repEl.value, sel = rows.filter(x => x.sel);
+      if (f === r) return toast('warning', 'El valor original y el nuevo son iguales.');
+      if (!sel.length) return;
+      const L = ta.value.split('\n'); sel.forEach(x => { L[x.i] = L[x.i].split(f).join(r); });
+      undoText = ta.value; record(L.join('\n'), 'Reemplazo en ' + sel.length + ' de ' + rows.length + ' líneas');
+      toast('success', '<strong>Listo.</strong> Se cambiaron ' + sel.length + ' de ' + rows.length + ' líneas; las demás quedaron intactas.');
+      scan();
+    }
+  });
+
+  /* ── Exportar: instalar / Archivos ── */
+  exportCard.querySelector('.card-body').innerHTML =
+    '<div class="mcs-grid"><button class="btn-primary" id="mFiles">' + ic('m-folder') + 'Guardar en Archivos</button>' +
+    '<button id="mInstall">' + ic('i-download') + 'Instalar perfil</button>' +
+    '<button class="btn-ghost" id="mValidate">' + ic('i-check') + 'Validar XML</button>' +
+    '<button class="btn-ghost" id="mCopy">' + ic('i-copy') + 'Copiar todo</button></div>' +
+    '<div class="field-hint" style="margin-top:14px">' + ic('i-phone') + 'En la hoja de compartir elige "Guardar en Archivos".</div>';
+
+  async function toFiles() {
+    const t = ta.value; if (!t.trim()) return toast('error', 'No hay contenido para guardar.');
+    const name = fname();
+    if (navigator.share) for (const type of ['application/x-apple-aspen-config', 'text/xml', 'application/octet-stream']) {
+      const f = new File([t], name, { type });
+      if (navigator.canShare && !navigator.canShare({ files: [f] })) continue;
+      try { await navigator.share({ files: [f], title: name }); return toast('success', 'Hoja de compartir abierta con <code>' + esc(name) + '</code>.'); }
+      catch (e) { if (e.name === 'AbortError') return; }
+    }
+    install(); toast('info', 'Tu navegador no permite compartir archivos; se descargó <code>' + esc(name) + '</code>.');
+  }
+  function install() {
+    const t = ta.value; if (!t.trim()) return toast('error', 'No hay contenido para instalar.');
+    const url = URL.createObjectURL(new Blob([t], { type: 'application/x-apple-aspen-config' }));
+    const a = document.createElement('a'); a.href = url; a.download = fname(); a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 15000);
+    toast('info', 'Perfil enviado. Aprueba la descarga y ve a Ajustes para instalarlo.');
+  }
+  function validate() {
+    const t = ta.value; if (!t.trim()) return toast('error', 'No hay contenido para validar.');
+    const d = new DOMParser().parseFromString(t, 'application/xml'), err = d.querySelector('parsererror');
+    if (err) return toast('error', '<strong>XML inválido.</strong> ' + esc(err.textContent.trim().slice(0, 160)));
+    if (!d.querySelector('plist > dict')) return toast('warning', 'El XML es válido, pero no tiene la estructura de un perfil plist.');
+    toast('success', '<strong>XML bien formado.</strong> ' + d.querySelectorAll('key').length + ' claves en el perfil.');
+  }
+  $('mFiles').onclick = toFiles; $('mInstall').onclick = install; $('mValidate').onclick = validate;
+  $('mCopy').onclick = async () => { try { await navigator.clipboard.writeText(ta.value); toast('success', 'Contenido copiado.'); } catch (e) { toast('error', 'No se pudo copiar.'); } };
+
+  /* ── Barra inferior estilo iOS ── */
+  const tab = document.createElement('nav'); tab.className = 'mcs-tab';
+  tab.innerHTML = '<button id="tInstall">' + ic('i-download') + 'Instalar</button><button class="pri" id="tFiles">' + ic('m-folder') + 'Archivos</button>' +
+    '<button id="tHist">' + ic('m-hist') + 'Proyectos</button>';
+  document.body.appendChild(tab);
+  $('tInstall').onclick = install; $('tFiles').onclick = toFiles;
+  $('tHist').onclick = () => projCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  /* ── Render de proyectos ── */
+  function renderProj() {
+    const list = projs.slice().sort((a, b) => b.updated - a.updated), body = projCard.querySelector('.card-body');
+    if (!list.length) { body.innerHTML = '<div class="mcs-empty">Aún no hay proyectos. Carga un perfil y se creará uno automáticamente.</div>'; return; }
+    body.innerHTML = '<div class="mcs-list">' + list.map((p, n) => {
+      const o = openP.has(p.id);
+      return '<div class="mcs-proj"><div class="mcs-ph" data-p="' + esc(p.id) + '"><div class="stat-icon">' + ic('i-file') + '</div><div class="t"><div class="n">' + esc(p.name) +
+        '</div><div class="m">' + (n === 0 ? 'Último editado · ' : '') + p.versions.length + ' versiones · ' + fdate(p.updated) + '</div></div>' +
+        '<svg class="icon" style="color:var(--text-mute);transform:rotate(' + (o ? 180 : 0) + 'deg)"><use href="#i-chevron"/></svg></div>' +
+        (o ? '<div class="mcs-pb"><div class="mcs-head"><button class="btn-primary" data-open="' + esc(p.id) + '">Abrir último</button><button class="btn-ghost" data-del="' + esc(p.id) + '">' + ic('i-trash') + 'Eliminar</button></div>' +
+          p.versions.map((v, i) => { const k = p.id + '#' + v.t, ov = openV.has(k);
+            return '<div class="mcs-ver"><div class="mcs-vh" data-v="' + esc(k) + '"><span class="d">' + fdate(v.t) + '</span><span style="flex:1;min-width:0">' + esc(v.s) + '</span></div>' +
+              (ov ? '<div class="mcs-diff">' + (v.c.length ? v.c.map(c => '<div>L' + c.l + (c.o !== null ? '<div class="o">- ' + esc(c.o) + '</div>' : '') + (c.n !== null ? '<div class="w">+ ' + esc(c.n) + '</div>' : '') + '</div>').join('') : '<div class="mcs-empty">Sin detalle de líneas.</div>') +
+                (v.content ? '<button class="btn-ghost" style="margin-top:4px" data-rest="' + esc(k) + '">' + ic('i-undo') + 'Restaurar esta versión</button>' : '') + '</div>' : '') + '</div>'; }).join('') + '</div>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  projCard.addEventListener('click', e => {
+    const t = e.target.closest('[data-p],[data-v],[data-open],[data-del],[data-rest]'); if (!t) return;
+    const d = t.dataset;
+    if (d.p) { openP.has(d.p) ? openP.delete(d.p) : openP.add(d.p); }
+    else if (d.v) { openV.has(d.v) ? openV.delete(d.v) : openV.add(d.v); }
+    else if (d.open) { const p = projs.find(x => x.id === d.open); if (p) { ta.value = p.content; fire(); act = p.id; snap = p.content; toast('success', 'Proyecto abierto.'); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+    else if (d.del) { if (t.dataset.arm) { projs = projs.filter(x => x.id !== d.del); if (act === d.del) act = null; save(); toast('info', 'Proyecto eliminado.'); } else { t.dataset.arm = 1; t.textContent = 'Toca otra vez para confirmar'; return; } }
+    else if (d.rest) { const [id, ts] = d.rest.split('#'), p = projs.find(x => x.id === id), v = p && p.versions.find(x => String(x.t) === ts);
+      if (v && v.content) { act = id; snap = ta.value; record(v.content, 'Restaurado a ' + fdate(v.t)); toast('success', 'Versión restaurada.'); window.scrollTo({ top: 0, behavior: 'smooth' }); } }
+    renderProj();
+  });
+  renderProj();
+})();
+</script>
 </body>
 </html>
