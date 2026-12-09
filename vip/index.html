@@ -320,7 +320,7 @@ body.has-tbar{padding-top:calc(60px + env(safe-area-inset-top,0px))}
 'use strict';
 /* ── CONFIG ── */
 var WA_OWNER='573115593037', WA_ADVISOR='573115593037';
-var SPIN_MS=5400, WINDOW_MS=600000, KEY='jexe_rl_v1';
+var SPIN_MS=5400, WINDOW_MS=600000, KEY='jexe_rl_v9';
 var B='https://checkout.bold.co/payment/';
 var PLANS={
   mes:{name:'1 Mes',usd:14.99,old:'$20',off:'-25%',bold:B+'LNK_YRXITYHSYO',boldPromo:B+'LNK_E2ISQYJB93',promo:10},
@@ -748,6 +748,158 @@ try{
     setTimeout(function(){if(S.phase==='new'&&!document.querySelector('.overlay.show'))openRoulette();},1500);
   }
 }catch(e){}
+})();
+</script>
+<!-- ═══════════ NAVIDAD · PEGAR JUSTO ANTES DE </body> (después de tu </script>) ═══════════
+     No modifica nada existente: solo agrega capas decorativas (pointer-events:none). -->
+<style>
+/* Luces superiores */
+.xm-lights{position:absolute;top:env(safe-area-inset-top,0px);left:0;right:0;height:26px;display:flex;justify-content:center;overflow:hidden;z-index:4;pointer-events:none}
+.xm-u{flex:none;width:34px;height:24px;display:block;overflow:visible}
+.xm-u .w{fill:none;stroke:#14532d;stroke-width:1.4;stroke-linecap:round}
+.xm-u .s{fill:#14532d}
+.xm-u .bl{fill:var(--c)}
+.xm-u .g{fill:var(--c);opacity:.35}
+.xm-u .sh{fill:#fff;opacity:.7}
+.xm-u .b{animation:xmTw 1.8s ease-in-out var(--dl) infinite alternate}
+@keyframes xmTw{from{opacity:.55}to{opacity:1}}
+/* Luces dentro de la ruleta */
+.xm-strip{display:flex;justify-content:center;overflow:hidden;height:26px;margin:-24px -22px 12px;border-radius:22px 22px 0 0;pointer-events:none}
+@media (max-width:420px){.xm-strip{margin:-22px -18px 12px}}
+/* Nieve */
+.xm-snow{position:fixed;inset:0;overflow:hidden;z-index:3;pointer-events:none}
+.xm-f{position:absolute;top:-24px;left:var(--x);width:var(--s);height:var(--s);color:var(--k);opacity:var(--o);animation:xmFall var(--t) linear var(--dl) infinite;will-change:transform}
+.xm-f svg{width:100%;height:100%;display:block;animation:xmSway var(--w) ease-in-out var(--dl) infinite alternate}
+.xm-f.d{border-radius:50%;background:currentColor;filter:blur(.4px)}
+@keyframes xmFall{to{transform:translate3d(var(--dx),calc(100vh + 48px),0)}}
+@keyframes xmSway{from{transform:translateX(-10px) rotate(-25deg)}to{transform:translateX(10px) rotate(25deg)}}
+/* Escena del arbolito (al final de la página) */
+.xm-scene{position:relative;display:flex;flex-direction:column;align-items:center;margin-top:6px;pointer-events:none}
+.xm-ground{position:absolute;left:4%;right:4%;bottom:22px;height:34px;border-radius:50% 50% 0 0;background:linear-gradient(#fff,#E3EEFC);border:1px solid #D6E3F5;border-bottom:0}
+.xm-row{position:relative;display:flex;align-items:flex-end;justify-content:center;gap:6px}
+.xm-tree{width:98px;height:auto;display:block;overflow:visible}
+.xm-gift{width:38px;height:auto;display:block;margin-bottom:6px}
+.xm-msg{position:relative;font-size:.78rem;font-weight:800;color:#B91C1C;letter-spacing:.02em;margin-top:2px}
+.xl{animation:xmBl 1.4s ease-in-out var(--d) infinite alternate}
+.xl0{fill:#EF4444}.xl1{fill:#FBBF24}.xl2{fill:#38BDF8}.xl3{fill:#F472B6}
+@keyframes xmBl{from{opacity:.25}to{opacity:1}}
+.xstar{transform-origin:60px 16px;animation:xmStar 2s ease-in-out infinite alternate}
+@keyframes xmStar{from{transform:scale(.92)}to{transform:scale(1.08)}}
+.xglow{fill:#FDE047;animation:xmGlow 2s ease-in-out infinite alternate}
+@keyframes xmGlow{from{opacity:.1}to{opacity:.5}}
+/* Ruleta navideña (solo CSS; el JS de la ruleta no se toca) */
+#wheelRot path:nth-of-type(1){fill:#FFF6E5}
+#wheelRot path:nth-of-type(2){fill:#B91C1C}
+#wheelRot path:nth-of-type(3){fill:#15803D}
+#wheelRot path:nth-of-type(4){fill:#F0FDF4}
+#wheelRot path:nth-of-type(5){fill:#FDE8E8}
+#rimG stop:nth-child(1){stop-color:#B91C1C}
+#rimG stop:nth-child(2){stop-color:#15803D}
+#wheelFix circle[r="3.2"]:nth-of-type(odd){animation:xmBA 1.2s ease-in-out infinite}
+#wheelFix circle[r="3.2"]:nth-of-type(even){animation:xmBB 1.2s ease-in-out infinite}
+@keyframes xmBA{0%,100%{fill:#FDE047}50%{fill:#fff}}
+@keyframes xmBB{0%,100%{fill:#fff}50%{fill:#FDE047}}
+#spinBtn.wheel-hub{background:linear-gradient(140deg,#B91C1C,#EF4444)}
+#spinBtn.wheel-hub:not(:disabled){animation:xmHub 2s ease-in-out infinite}
+@keyframes xmHub{0%,100%{box-shadow:0 8px 18px -6px rgba(185,28,28,.8),0 0 0 0 rgba(239,68,68,.5)}50%{box-shadow:0 8px 18px -6px rgba(185,28,28,.8),0 0 0 9px rgba(239,68,68,0)}}
+.wheel-hub::before{content:'';position:absolute;top:-34%;left:-10%;width:82%;height:68%;transform:rotate(-14deg);pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 50'%3E%3Cpath d='M9 38C10 14 26 5 42 8C38 18 44 30 53 37Z' fill='%23DC2626'/%3E%3Crect x='4' y='33' width='52' height='12' rx='6' fill='%23fff' stroke='%23E5E7EB'/%3E%3Ccircle cx='42' cy='8' r='6' fill='%23fff' stroke='%23E5E7EB'/%3E%3C/svg%3E") center/contain no-repeat}
+@media (prefers-reduced-motion:reduce){
+  .xm-snow{display:none}
+  .xm-u .b,.xl,.xstar,.xglow,#wheelFix circle[r="3.2"],#spinBtn.wheel-hub:not(:disabled){animation:none!important}
+}
+</style>
+
+<svg aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+  <defs>
+    <linearGradient id="xmG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22C55E"/><stop offset="1" stop-color="#15803D"/></linearGradient>
+  </defs>
+  <symbol id="xm-flake" viewBox="-12 -12 24 24">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <g id="xm-arm"><path d="M0 0V-10M-2.6 -7.4L0 -5.2L2.6 -7.4"/></g>
+      <use href="#xm-arm" transform="rotate(60)"/><use href="#xm-arm" transform="rotate(120)"/>
+      <use href="#xm-arm" transform="rotate(180)"/><use href="#xm-arm" transform="rotate(240)"/><use href="#xm-arm" transform="rotate(300)"/>
+    </g>
+  </symbol>
+</svg>
+
+<template id="xmSceneTpl">
+  <div class="xm-scene" aria-hidden="true">
+    <div class="xm-ground"></div>
+    <div class="xm-row">
+      <svg class="xm-gift" viewBox="0 0 40 40"><rect x="3" y="14" width="34" height="24" rx="3" fill="#DC2626"/><rect x="1" y="10" width="38" height="8" rx="3" fill="#EF4444"/><rect x="17" y="10" width="6" height="28" fill="#FDE047"/><path d="M20 10C14 2 8 4 11 8C13 10 18 10 20 10ZM20 10C26 2 32 4 29 8C27 10 22 10 20 10Z" fill="none" stroke="#FDE047" stroke-width="2.4" stroke-linejoin="round"/></svg>
+      <svg class="xm-tree" viewBox="0 0 120 150">
+        <circle class="xglow" cx="60" cy="16" r="18"/>
+        <rect x="54" y="128" width="12" height="14" rx="2" fill="#7C4A21"/>
+        <path d="M60 64L102 128H18Z" fill="url(#xmG)"/>
+        <path d="M60 40L92 98H28Z" fill="url(#xmG)"/>
+        <path d="M60 22L84 62H36Z" fill="url(#xmG)"/>
+        <path d="M30 112Q60 126 90 112M40 84Q60 94 80 84M48 54Q60 60 72 54" fill="none" stroke="#FBBF24" stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>
+        <g stroke="#fff" stroke-width=".7">
+          <circle class="xl xl0" style="--d:0s"   cx="60" cy="36"  r="3.4"/>
+          <circle class="xl xl1" style="--d:.3s"  cx="50" cy="54"  r="3.4"/>
+          <circle class="xl xl2" style="--d:.6s"  cx="72" cy="58"  r="3.4"/>
+          <circle class="xl xl3" style="--d:.9s"  cx="44" cy="76"  r="3.4"/>
+          <circle class="xl xl0" style="--d:.2s"  cx="60" cy="80"  r="3.4"/>
+          <circle class="xl xl1" style="--d:.5s"  cx="78" cy="82"  r="3.4"/>
+          <circle class="xl xl2" style="--d:.8s"  cx="38" cy="102" r="3.4"/>
+          <circle class="xl xl3" style="--d:.1s"  cx="54" cy="106" r="3.4"/>
+          <circle class="xl xl0" style="--d:.7s"  cx="72" cy="102" r="3.4"/>
+          <circle class="xl xl1" style="--d:.4s"  cx="84" cy="110" r="3.4"/>
+          <circle class="xl xl2" style="--d:1s"   cx="60" cy="122" r="3.4"/>
+          <circle class="xl xl3" style="--d:.35s" cx="40" cy="124" r="3.4"/>
+          <circle class="xl xl0" style="--d:.65s" cx="82" cy="124" r="3.4"/>
+        </g>
+        <polygon class="xstar" points="60,5 62.7,12.3 70.5,12.6 64.4,17.4 66.5,24.9 60,20.6 53.5,24.9 55.6,17.4 49.5,12.6 57.3,12.3" fill="#FBBF24" stroke="#F59E0B" stroke-width="1" stroke-linejoin="round"/>
+      </svg>
+      <svg class="xm-gift" viewBox="0 0 40 40"><rect x="3" y="14" width="34" height="24" rx="3" fill="#15803D"/><rect x="1" y="10" width="38" height="8" rx="3" fill="#22C55E"/><rect x="17" y="10" width="6" height="28" fill="#fff"/><path d="M20 10C14 2 8 4 11 8C13 10 18 10 20 10ZM20 10C26 2 32 4 29 8C27 10 22 10 20 10Z" fill="none" stroke="#fff" stroke-width="2.4" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="xm-msg">¡Feliz Navidad!</div>
+  </div>
+</template>
+
+<script>
+(function(){
+'use strict';
+if(window.__xmas)return;window.__xmas=1;
+var COL=['#EF4444','#FBBF24','#22C55E','#3B82F6'];
+function lights(n){
+  var h='',i;
+  for(i=0;i<n;i++){
+    h+='<svg class="xm-u" viewBox="0 0 34 24" style="--c:'+COL[i%4]+';--dl:'+((i*.37)%1.8).toFixed(2)+'s">'
+     +'<path class="w" d="M0 1Q17 9 34 1"/><rect class="s" x="14.5" y="4.5" width="5" height="5" rx="1"/>'
+     +'<g class="b"><circle class="g" cx="17" cy="15" r="9"/>'
+     +'<path class="bl" d="M17 9C12 9 10.5 14 12.5 17.5C14 20.5 20 20.5 21.5 17.5C23.5 14 22 9 17 9Z"/>'
+     +'<ellipse class="sh" cx="14.8" cy="13" rx="1.2" ry="2" transform="rotate(20 14.8 13)"/></g></svg>';
+  }
+  return h;
+}
+/* Luces superiores */
+var top=document.createElement('div');
+top.className='xm-lights';top.setAttribute('aria-hidden','true');
+document.body.insertBefore(top,document.body.firstChild);
+function fillTop(){top.innerHTML=lights(Math.ceil(window.innerWidth/34)+2);}
+fillTop();
+var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(fillTop,150);});
+/* Luces en la ruleta */
+var pop=document.querySelector('#rlOverlay .pop');
+if(pop){var s=document.createElement('div');s.className='xm-strip';s.setAttribute('aria-hidden','true');s.innerHTML=lights(16);pop.insertBefore(s,pop.firstChild);}
+/* Nieve */
+var snow=document.createElement('div');
+snow.className='xm-snow';snow.setAttribute('aria-hidden','true');
+var N=window.innerWidth<480?20:30,KC=['#93C5FD','#A5C8F5','#BBD7FA','#7FB2F5'],i,f,d,sz;
+for(i=0;i<N;i++){
+  f=document.createElement('span');d=Math.random()<.3;
+  sz=d?(3+Math.random()*4):(9+Math.random()*10);
+  f.className='xm-f'+(d?' d':'');
+  f.style.cssText='--x:'+(Math.random()*100).toFixed(1)+'%;--s:'+sz.toFixed(1)+'px;--k:'+KC[i%4]+';--o:'+(.55+Math.random()*.4).toFixed(2)
+    +';--t:'+(9+Math.random()*9).toFixed(1)+'s;--dl:-'+(Math.random()*16).toFixed(1)+'s;--w:'+(2+Math.random()*3).toFixed(1)+'s;--dx:'+(Math.random()*80-40).toFixed(0)+'px';
+  if(!d)f.innerHTML='<svg aria-hidden="true"><use href="#xm-flake"/></svg>';
+  snow.appendChild(f);
+}
+document.body.appendChild(snow);
+/* Arbolito al final del contenido */
+var st=document.querySelector('main.stack'),tpl=document.getElementById('xmSceneTpl');
+if(st&&tpl)st.appendChild(tpl.content.cloneNode(true));
 })();
 </script>
 </body>
