@@ -1861,5 +1861,284 @@
   renderProj();
 })();
 </script>
+<!-- ═══ MobileConfig Studio · VENCIMIENTO ═══
+     Pega todo este bloque justo ANTES de </body>, debajo de tu último <script>.
+     No modifica nada del código existente. -->
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ta = $('original');
+  const anchor = $('status') && $('status').closest('.card');
+  if (!ta || !anchor) return;
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const xesc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const unesc = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&amp;/g, '&');
+  const ic = n => '<svg class="icon"><use href="#' + n + '"/></svg>';
+  const ICONS = { info: ic('i-info'), success: ic('i-check'), warning: ic('i-alert'), error: ic('i-x') };
+  const MARK = 'Vencimiento: ';
+
+  /* ── Estilos ── */
+  const css = document.createElement('style');
+  css.textContent = `
+  #expCard input[type=datetime-local]{width:100%;min-height:46px;padding:12px 14px;background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:16px;color:var(--text);font-family:var(--font-sans);color-scheme:dark;transition:border-color .15s,box-shadow .15s}
+  #expCard input[type=datetime-local]:focus{outline:none;border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-soft)}
+  .exp-presets{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .exp-presets button{height:40px;font-size:12.5px;padding:0 12px}
+  .exp-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  .exp-grid button{height:48px}
+  .exp-grid .full{grid-column:1/-1}
+  .exp-danger:hover:not(:disabled){border-color:var(--error-line)!important;color:#ffa8a8!important}
+  @media(max-width:480px){.exp-grid{grid-template-columns:1fr}}`;
+  document.head.appendChild(css);
+
+  /* ── Tarjeta ── */
+  const sec = document.createElement('section');
+  sec.className = 'card'; sec.id = 'expCard';
+  sec.innerHTML =
+    '<div class="card-head"><span class="step-badge">EXP</span><div><div class="card-title">Fecha de vencimiento</div>' +
+    '<div class="card-sub">Agrega, cambia o quita cuándo caduca el perfil</div></div></div>' +
+    '<div class="card-body">' +
+      '<div id="expNow" class="status show info" style="margin:0 0 16px"></div>' +
+      '<div class="field"><div class="field-label">' + ic('i-shield') + 'Vence el</div>' +
+        '<input type="datetime-local" id="expInput">' +
+        '<div class="exp-presets">' +
+          '<button class="btn-ghost" data-add="7">+7 días</button>' +
+          '<button class="btn-ghost" data-add="30">+30 días</button>' +
+          '<button class="btn-ghost" data-add="365">+1 año</button>' +
+        '</div>' +
+      '</div>' +
+      '<div class="exp-grid">' +
+        '<button class="btn-primary" id="expApply">' + ic('i-check') + '<span id="expApplyTxt">Aplicar vencimiento</span></button>' +
+        '<button class="btn-ghost exp-danger" id="expRemove">' + ic('i-trash') + 'Quitar vencimiento</button>' +
+        '<button class="btn-ghost full" id="expUndo" disabled>' + ic('i-undo') + 'Deshacer último cambio de vencimiento</button>' +
+      '</div>' +
+      '<div id="expMsg" class="status"></div>' +
+      '<div class="field-hint" style="margin-top:14px">' + ic('i-info') +
+        'Se guarda como RemovalDate y también se escribe "Vencimiento: …" en la descripción que iOS muestra al instalar.</div>' +
+    '</div>';
+  anchor.after(sec);
+
+  const nowEl = $('expNow'), inp = $('expInput'), msg = $('expMsg');
+  const applyBtn = $('expApply'), applyTxt = $('expApplyTxt'), rmBtn = $('expRemove'), undoBtn = $('expUndo');
+
+  function say(type, html) { msg.className = 'status show ' + type; msg.innerHTML = ICONS[type] + '<div>' + html + '</div>'; }
+
+  /* ── Lectura del diccionario raíz del plist (solo claves de nivel superior) ── */
+  function parseRoot(text) {
+    const re = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[\s\S]*?>|<(\/?)([A-Za-z]+)[^>]*?(\/?)>/g;
+    const keys = {};
+    let m, level = 0, keyStart = -1, keyOpenEnd = -1, pend = null, inVal = false, leaf = null;
+    let valStart = -1, rootClose = -1;
+    function finish(end) {
+      keys[pend.name] = { keyStart: pend.keyStart, valStart: valStart, valEnd: end };
+      pend = null; inVal = false; leaf = null;
+    }
+    while ((m = re.exec(text)) !== null) {
+      if (!m[2]) continue;
+      const c = m[1] === '/', t = m[2], s = m[3] === '/', end = m.index + m[0].length;
+      if (level === 0) { if (t === 'dict' && !c && !s) level = 1; continue; }
+      if (inVal) {
+        if (leaf) { if (c && t === leaf) finish(end); continue; }
+        if (t === 'dict' || t === 'array') {
+          if (c) level--; else if (!s) level++;
+          if (level === 1) finish(end);
+        }
+        continue;
+      }
+      if (t === 'key') {
+        if (!c) { keyStart = m.index; keyOpenEnd = end; }
+        else pend = { name: text.slice(keyOpenEnd, m.index).trim(), keyStart: keyStart };
+        continue;
+      }
+      if (c && t === 'dict') { rootClose = m.index; break; }
+      if (pend && !c) {
+        valStart = m.index;
+        if (t === 'dict' || t === 'array') { if (s) finish(end); else { level = 2; inVal = true; } }
+        else if (s) finish(end);
+        else { leaf = t; inVal = true; }
+      }
+    }
+    return { keys: keys, rootClose: rootClose };
+  }
+
+  function indentOf(t, r) {
+    const first = Object.values(r.keys)[0];
+    if (first) {
+      const ls = t.lastIndexOf('\n', first.keyStart - 1) + 1;
+      const pre = t.slice(ls, first.keyStart);
+      if (/^[ \t]*$/.test(pre)) return pre;
+    }
+    return '\t';
+  }
+
+  function setKey(t, name, valXml) {
+    const r = parseRoot(t);
+    if (r.rootClose < 0) return null;
+    const k = r.keys[name], I = indentOf(t, r);
+    const chunk = '<key>' + name + '</key>\n' + I + valXml;
+    if (k) return t.slice(0, k.keyStart) + chunk + t.slice(k.valEnd);
+    const ls = t.lastIndexOf('\n', r.rootClose - 1) + 1;
+    if (/^[ \t]*$/.test(t.slice(ls, r.rootClose))) return t.slice(0, ls) + I + chunk + '\n' + t.slice(ls);
+    return t.slice(0, r.rootClose) + '\n' + I + chunk + '\n' + t.slice(r.rootClose);
+  }
+
+  function delKey(t, name) {
+    const r = parseRoot(t), k = r.keys[name];
+    if (!k) return t;
+    let s = k.keyStart;
+    const ls = t.lastIndexOf('\n', s - 1) + 1;
+    if (/^[ \t]*$/.test(t.slice(ls, s))) s = ls;
+    let e = k.valEnd;
+    const m = t.slice(e).match(/^[ \t]*\r?\n/);
+    if (m) e += m[0].length;
+    return t.slice(0, s) + t.slice(e);
+  }
+
+  /* ── Datos del perfil ── */
+  function getExp(t) {
+    const k = parseRoot(t).keys.RemovalDate;
+    if (!k) return null;
+    const m = t.slice(k.valStart, k.valEnd).match(/<date>\s*([^<]+?)\s*<\/date>/);
+    if (!m) return null;
+    const d = new Date(m[1]);
+    return isNaN(d.getTime()) ? null : d;
+  }
+  function getDesc(t) {
+    const k = parseRoot(t).keys.PayloadDescription;
+    if (!k) return null;
+    const m = t.slice(k.valStart, k.valEnd).match(/^<string>([\s\S]*)<\/string>$/);
+    return m ? unesc(m[1]) : '';
+  }
+  const stripMark = d => d.replace(/(?:\r?\n)*[ \t]*Vencimiento: [^\r\n]*\s*$/, '').replace(/\s+$/, '');
+  const fmt = d => d.toLocaleString('es-CO', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  const isoUtc = d => d.toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const p2 = n => String(n).padStart(2, '0');
+  const toLocalInput = d => d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes());
+  const validProfile = t => t.trim() && parseRoot(t).rootClose >= 0;
+  const wellFormed = t => !new DOMParser().parseFromString(t, 'application/xml').querySelector('parsererror');
+
+  function rel(d) {
+    const ms = d - Date.now();
+    if (ms <= 0) return 'ya venció';
+    const days = Math.floor(ms / 864e5);
+    if (days >= 1) return 'faltan ' + days + (days === 1 ? ' día' : ' días');
+    const h = Math.floor(ms / 36e5);
+    return h >= 1 ? 'faltan ' + h + (h === 1 ? ' hora' : ' horas') : 'vence en menos de una hora';
+  }
+
+  /* ── Panel de estado actual ── */
+  let last = null;
+  function refresh(force) {
+    const t = ta.value;
+    if (!force && t === last) return;
+    last = t;
+    if (!validProfile(t)) {
+      nowEl.className = 'status show info';
+      nowEl.innerHTML = ICONS.info + '<div>Carga un perfil para ver o editar su vencimiento.</div>';
+      applyTxt.textContent = 'Aplicar vencimiento';
+      return;
+    }
+    const r = parseRoot(t), d = getExp(t), hasDur = !!r.keys.DurationUntilRemoval;
+    if (d) {
+      const past = d <= new Date();
+      nowEl.className = 'status show ' + (past ? 'warning' : 'success');
+      nowEl.innerHTML = (past ? ICONS.warning : ICONS.success) + '<div>Vence el <strong>' + esc(fmt(d)) + '</strong> (' + rel(d) + ').</div>';
+      applyTxt.textContent = 'Actualizar vencimiento';
+      if (document.activeElement !== inp) inp.value = toLocalInput(d);
+    } else if (hasDur) {
+      nowEl.className = 'status show warning';
+      nowEl.innerHTML = ICONS.warning + '<div>Este perfil usa <code>DurationUntilRemoval</code> (duración en segundos). Si aplicas una fecha, esa clave se reemplaza.</div>';
+      applyTxt.textContent = 'Aplicar vencimiento';
+    } else {
+      nowEl.className = 'status show info';
+      nowEl.innerHTML = ICONS.info + '<div>Este perfil <strong>no tiene</strong> fecha de vencimiento.</div>';
+      applyTxt.textContent = 'Aplicar vencimiento';
+    }
+  }
+  setInterval(() => refresh(false), 600);
+  refresh(true);
+
+  /* ── Escritura ── */
+  let undoText = null;
+  function write(t) {
+    ta.value = t;
+    ta.dispatchEvent(new Event('input'));
+    ta.classList.remove('flash'); void ta.offsetWidth; ta.classList.add('flash');
+    refresh(true);
+  }
+
+  $('expCard').addEventListener('click', e => {
+    const b = e.target.closest('button[data-add]');
+    if (!b) return;
+    const d = new Date();
+    d.setDate(d.getDate() + parseInt(b.dataset.add, 10));
+    d.setHours(23, 59, 0, 0);
+    inp.value = toLocalInput(d);
+  });
+
+  applyBtn.addEventListener('click', () => {
+    const t0 = ta.value;
+    if (!validProfile(t0)) return say('error', 'Primero carga un perfil <code>.mobileconfig</code> en XML válido.');
+    if (!inp.value) return say('error', 'Elige la fecha y hora de vencimiento.');
+    const d = new Date(inp.value);
+    if (isNaN(d.getTime())) return say('error', 'La fecha no es válida.');
+    if (d <= new Date()) return say('error', 'Elige una fecha <strong>futura</strong>. Un perfil con fecha pasada no serviría para instalar.');
+
+    let t = setKey(t0, 'RemovalDate', '<date>' + isoUtc(d) + '</date>');
+    if (t === null) return say('error', 'No encontré el diccionario principal del perfil.');
+    t = delKey(t, 'DurationUntilRemoval');
+    const base = stripMark(getDesc(t) || '');
+    const nd = (base ? base + '\n\n' : '') + MARK + fmt(d);
+    t = setKey(t, 'PayloadDescription', '<string>' + xesc(nd) + '</string>');
+    if (t === null) return say('error', 'No pude escribir la descripción del perfil.');
+
+    if (wellFormed(t0) && !wellFormed(t)) return say('error', 'El cambio dejaría el XML inválido, así que no se aplicó.');
+    if (t === t0) return say('warning', 'El perfil ya tenía exactamente ese vencimiento.');
+
+    undoText = t0; undoBtn.disabled = false;
+    write(t);
+
+    const e2 = getExp(ta.value), d2 = getDesc(ta.value) || '';
+    const ok = e2 && Math.abs(e2 - d) < 1000 && d2.indexOf(MARK + fmt(d)) !== -1;
+    if (ok) say('success', '<strong>Vencimiento verificado.</strong> Vence el <code>' + esc(fmt(d)) + '</code> y la descripción del perfil lo muestra.');
+    else say('warning', 'Se aplicó, pero no pude confirmar todo. Revisa <code>RemovalDate</code> y <code>PayloadDescription</code> en el XML.');
+  });
+
+  rmBtn.addEventListener('click', () => {
+    const t0 = ta.value;
+    if (!validProfile(t0)) return say('error', 'Primero carga un perfil <code>.mobileconfig</code> en XML válido.');
+    const had = getExp(t0), r0 = parseRoot(t0);
+    const desc0 = getDesc(t0) || '';
+    const hadMark = stripMark(desc0) !== desc0.replace(/\s+$/, '');
+    if (!had && !r0.keys.RemovalDate && !r0.keys.DurationUntilRemoval && !hadMark) {
+      return say('warning', 'El perfil no tiene vencimiento que quitar.');
+    }
+    let t = delKey(t0, 'RemovalDate');
+    t = delKey(t, 'DurationUntilRemoval');
+    if (getDesc(t) !== null) {
+      const base = stripMark(getDesc(t));
+      t = base ? setKey(t, 'PayloadDescription', '<string>' + xesc(base) + '</string>') : delKey(t, 'PayloadDescription');
+    }
+    if (t === null) return say('error', 'No pude actualizar el perfil.');
+    if (wellFormed(t0) && !wellFormed(t)) return say('error', 'El cambio dejaría el XML inválido, así que no se aplicó.');
+
+    undoText = t0; undoBtn.disabled = false;
+    write(t);
+
+    const clean = !parseRoot(ta.value).keys.RemovalDate && (getDesc(ta.value) || '').indexOf(MARK) === -1;
+    if (clean) say('success', '<strong>Vencimiento eliminado.</strong> Ya no aparece en el perfil ni en su descripción.');
+    else say('warning', 'Se quitó, pero aún quedan restos. Revisa el XML.');
+  });
+
+  undoBtn.addEventListener('click', () => {
+    if (undoText === null) return;
+    const t = undoText; undoText = null; undoBtn.disabled = true;
+    write(t);
+    say('info', 'Cambio de vencimiento deshecho.');
+  });
+})();
+</script>
 </body>
 </html>
