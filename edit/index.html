@@ -2140,5 +2140,454 @@
   });
 })();
 </script>
+<!-- ═══ MobileConfig Studio · BLOQUEO POR DISPOSITIVO ═══
+     Pega todo este bloque justo ANTES de </body>, debajo de tu último <script>.
+     No modifica nada del código existente. -->
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ta = $('original');
+  const anchor = $('expCard') || ($('status') && $('status').closest('.card'));
+  if (!ta || !anchor) return;
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const xesc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const ic = n => '<svg class="icon"><use href="#' + n + '"/></svg>';
+  const ICONS = { info: ic('i-info'), success: ic('i-check'), warning: ic('i-alert'), error: ic('i-x') };
+
+  /* ── Lista de identificadores ── */
+  const DEV = `i386=iOS Simulator 32-bit
+x86_64=iOS Simulator 64-bit
+arm64=iPhone Simulator ARM
+iPhone1,1=iPhone 1st Gen
+iPhone1,2=iPhone 3G 2nd Gen
+iPhone2,1=iPhone 3GS 3rd Gen
+iPhone3,1=iPhone 4
+iPhone3,2=iPhone 4 (GSM) Rev A
+iPhone3,3=iPhone 4 (CDMA)
+iPhone4,1=iPhone 4s
+iPhone5,1=iPhone 5 (GSM)
+iPhone5,2=iPhone 5 (CDMA+LTE)
+iPhone5,3=iPhone 5c (GSM)
+iPhone5,4=iPhone 5c (Global)
+iPhone6,1=iPhone 5s (GSM)
+iPhone6,2=iPhone 5s (Global)
+iPhone7,1=iPhone 6 Plus
+iPhone7,2=iPhone 6
+iPhone8,1=iPhone 6s
+iPhone8,2=iPhone 6s Plus
+iPhone8,4=iPhone SE
+iPhone9,1=iPhone 7
+iPhone9,2=iPhone 7 Plus
+iPhone9,3=iPhone 7 (no CDMA)
+iPhone9,4=iPhone 7 Plus (no CDMA)
+iPhone10,1=iPhone 8
+iPhone10,2=iPhone 8 Plus
+iPhone10,3=iPhone X
+iPhone10,4=iPhone 8 (no CDMA)
+iPhone10,5=iPhone 8 Plus (no CDMA)
+iPhone10,6=iPhone X (no CDMA)
+iPhone11,2=iPhone XS
+iPhone11,4=iPhone XS Max (China)
+iPhone11,6=iPhone XS Max
+iPhone11,8=iPhone XR
+iPhone12,1=iPhone 11
+iPhone12,3=iPhone 11 Pro
+iPhone12,5=iPhone 11 Pro Max
+iPhone12,8=iPhone SE 2nd Gen
+iPhone13,1=iPhone 12 mini
+iPhone13,2=iPhone 12
+iPhone13,3=iPhone 12 Pro
+iPhone13,4=iPhone 12 Pro Max
+iPhone14,2=iPhone 13 Pro
+iPhone14,3=iPhone 13 Pro Max
+iPhone14,4=iPhone 13 mini
+iPhone14,5=iPhone 13
+iPhone14,6=iPhone SE 3rd Gen
+iPhone14,7=iPhone 14
+iPhone14,8=iPhone 14 Plus
+iPhone15,2=iPhone 14 Pro
+iPhone15,3=iPhone 14 Pro Max
+iPhone15,4=iPhone 15
+iPhone15,5=iPhone 15 Plus
+iPhone16,1=iPhone 15 Pro
+iPhone16,2=iPhone 15 Pro Max
+iPhone17,1=iPhone 16 Pro
+iPhone17,2=iPhone 16 Pro Max
+iPhone17,3=iPhone 16
+iPhone17,4=iPhone 16 Plus
+iPhone17,5=iPhone 16e
+iPhone18,1=iPhone 17 Pro
+iPhone18,2=iPhone 17 Pro Max
+iPhone18,3=iPhone 17
+iPhone18,4=iPhone Air
+iPhone19,2=iPhone 18 Pro
+iPhone19,3=iPhone 18 Pro Max
+iPhone19,4=iPhone Duo
+iPod1,1=iPod 1st Gen
+iPod2,1=iPod 2nd Gen
+iPod3,1=iPod 3rd Gen
+iPod4,1=iPod 4th Gen
+iPod5,1=iPod 5th Gen
+iPod7,1=iPod 6th Gen
+iPod9,1=iPod 7th Gen
+iPad1,1=iPad 1st Gen (WiFi)
+iPad1,2=iPad 1st Gen (3G)
+iPad2,1=iPad 2nd Gen (WiFi)
+iPad2,2=iPad 2nd Gen (GSM)
+iPad2,3=iPad 2nd Gen (CDMA)
+iPad2,4=iPad 2nd Gen New Revision
+iPad2,5=iPad mini 1st Gen (WiFi)
+iPad2,6=iPad mini 1st Gen (GSM+LTE)
+iPad2,7=iPad mini 1st Gen (CDMA+LTE)
+iPad3,1=iPad 3rd Gen (WiFi)
+iPad3,2=iPad 3rd Gen (CDMA)
+iPad3,3=iPad 3rd Gen (GSM)
+iPad3,4=iPad 4th Gen (WiFi)
+iPad3,5=iPad 4th Gen (GSM+LTE)
+iPad3,6=iPad 4th Gen (CDMA+LTE)
+iPad4,1=iPad Air 1st Gen (WiFi)
+iPad4,2=iPad Air 1st Gen (GSM+CDMA)
+iPad4,3=iPad Air 1st Gen (China)
+iPad4,4=iPad mini 2nd Gen (WiFi)
+iPad4,5=iPad mini 2nd Gen (WiFi+Cellular)
+iPad4,6=iPad mini 2nd Gen (China)
+iPad4,7=iPad mini 3rd Gen (WiFi)
+iPad4,8=iPad mini 3rd Gen (WiFi+Cellular)
+iPad4,9=iPad mini 3rd Gen (China)
+iPad5,1=iPad mini 4th Gen (WiFi)
+iPad5,2=iPad mini 4th Gen (WiFi+Cellular)
+iPad5,3=iPad Air 2 (WiFi)
+iPad5,4=iPad Air 2 (WiFi+Cellular)
+iPad6,3=iPad Pro 1st Gen (9.7 inch, WiFi)
+iPad6,4=iPad Pro 1st Gen (9.7 inch, WiFi+Cellular)
+iPad6,7=iPad Pro 1st Gen (12.9 inch, WiFi)
+iPad6,8=iPad Pro 1st Gen (12.9 inch, WiFi+Cellular)
+iPad6,11=iPad 5th Gen (WiFi)
+iPad6,12=iPad 5th Gen (WiFi+Cellular)
+iPad7,1=iPad Pro 2nd Gen (12.9 inch, WiFi)
+iPad7,2=iPad Pro 2nd Gen (12.9 inch, WiFi+Cellular)
+iPad7,3=iPad Pro 2nd Gen (10.5 inch, WiFi)
+iPad7,4=iPad Pro 2nd Gen (10.5 inch, WiFi+Cellular)
+iPad7,5=iPad 6th Gen (WiFi)
+iPad7,6=iPad 6th Gen (WiFi+Cellular)
+iPad7,11=iPad 7th Gen (WiFi)
+iPad7,12=iPad 7th Gen (WiFi+Cellular)
+iPad8,1=iPad Pro 3rd Gen (11 inch, WiFi)
+iPad8,2=iPad Pro 3rd Gen (11 inch, WiFi, 1TB)
+iPad8,3=iPad Pro 3rd Gen (11 inch, WiFi+Cellular)
+iPad8,4=iPad Pro 3rd Gen (11 inch, WiFi+Cellular, 1TB)
+iPad8,5=iPad Pro 3rd Gen (12.9 inch, WiFi)
+iPad8,6=iPad Pro 3rd Gen (12.9 inch, WiFi, 1TB)
+iPad8,7=iPad Pro 3rd Gen (12.9 inch, WiFi+Cellular)
+iPad8,8=iPad Pro 3rd Gen (12.9 inch, WiFi+Cellular, 1TB)
+iPad8,9=iPad Pro 4th Gen (11 inch, WiFi)
+iPad8,10=iPad Pro 4th Gen (11 inch, WiFi+Cellular)
+iPad8,11=iPad Pro 4th Gen (12.9 inch, WiFi)
+iPad8,12=iPad Pro 4th Gen (12.9 inch, WiFi+Cellular)
+iPad11,1=iPad mini 5th Gen (WiFi)
+iPad11,2=iPad mini 5th Gen (WiFi+Cellular)
+iPad11,3=iPad Air 3rd Gen (WiFi)
+iPad11,4=iPad Air 3rd Gen (WiFi+Cellular)
+iPad11,6=iPad 8th Gen (WiFi)
+iPad11,7=iPad 8th Gen (WiFi+Cellular)
+iPad12,1=iPad 9th Gen (WiFi)
+iPad12,2=iPad 9th Gen (WiFi+Cellular)
+iPad13,1=iPad Air 4th Gen (WiFi)
+iPad13,2=iPad Air 4th Gen (WiFi+Cellular)
+iPad13,4=iPad Pro 3rd Gen (11 inch, WiFi)
+iPad13,5=iPad Pro 3rd Gen (11 inch, WiFi)
+iPad13,6=iPad Pro 3rd Gen (11 inch, WiFi+Cellular)
+iPad13,7=iPad Pro 3rd Gen (11 inch, WiFi+Cellular)
+iPad13,8=iPad Pro 5th Gen (12.9 inch, WiFi)
+iPad13,9=iPad Pro 5th Gen (12.9 inch, WiFi)
+iPad13,10=iPad Pro 5th Gen (12.9 inch, WiFi+Cellular)
+iPad13,11=iPad Pro 5th Gen (12.9 inch, WiFi+Cellular)
+iPad13,16=iPad Air 5th Gen (WiFi)
+iPad13,17=iPad Air 5th Gen (WiFi+Cellular)
+iPad13,18=iPad 10th Gen
+iPad13,19=iPad 10th Gen
+iPad14,1=iPad mini 6th Gen (WiFi)
+iPad14,2=iPad mini 6th Gen (WiFi+Cellular)
+iPad14,3=iPad Pro 4th Gen (11 inch)
+iPad14,4=iPad Pro 4th Gen (11 inch)
+iPad14,5=iPad Pro 6th Gen (12.9 inch)
+iPad14,6=iPad Pro 6th Gen (12.9 inch)
+iPad14,8=iPad Air 6th Gen (11-inch, WiFi)
+iPad14,9=iPad Air 6th Gen (11-inch, WiFi+Cellular)
+iPad14,10=iPad Air 6th Gen (13-inch, WiFi)
+iPad14,11=iPad Air 6th Gen (13-inch, WiFi+Cellular)
+iPad15,7=iPad 11th Gen (WiFi)
+iPad15,8=iPad 11th Gen (WiFi+Cellular)
+iPad15,3=iPad Air 7th Gen (11-inch, WiFi)
+iPad15,4=iPad Air 7th Gen (11-inch, WiFi+Cellular)
+iPad15,5=iPad Air 7th Gen (13-inch, WiFi)
+iPad15,6=iPad Air 7th Gen (13-inch, WiFi+Cellular)
+iPad16,1=iPad mini (A17 Pro)
+iPad16,2=iPad mini (A17 Pro)
+iPad16,3=iPad Pro 11 inch 5th Gen
+iPad16,4=iPad Pro 11 inch 5th Gen
+iPad16,5=iPad Pro 12.9 inch 7th Gen
+iPad16,6=iPad Pro 12.9 inch 7th Gen
+iPad16,8=iPad Air 8th Gen (11-inch, WiFi)
+iPad16,9=iPad Air 8th Gen (11-inch, WiFi+Cellular)
+iPad16,10=iPad Air 8th Gen (13-inch, WiFi)
+iPad16,11=iPad Air 8th Gen (13-inch, WiFi+Cellular)
+iPad17,1=iPad Pro 6th Gen (11-inch, WiFi)
+iPad17,2=iPad Pro 6th Gen (11-inch, WiFi+Cellular)
+iPad17,3=iPad Pro 6th Gen (13-inch, WiFi)
+iPad17,4=iPad Pro 6th Gen (13-inch, WiFi+Cellular)
+Watch1,1=Apple Watch 1st Gen 38mm case
+Watch1,2=Apple Watch 1st Gen 42mm case
+Watch2,6=Apple Watch Series 1 38mm case
+Watch2,7=Apple Watch Series 1 42mm case
+Watch2,3=Apple Watch Series 2 38mm case
+Watch2,4=Apple Watch Series 2 42mm case
+Watch3,1=Apple Watch Series 3 38mm case (GPS+Cellular)
+Watch3,2=Apple Watch Series 3 42mm case (GPS+Cellular)
+Watch3,3=Apple Watch Series 3 38mm case (GPS)
+Watch3,4=Apple Watch Series 3 42mm case (GPS)
+Watch4,1=Apple Watch Series 4 40mm case (GPS)
+Watch4,2=Apple Watch Series 4 44mm case (GPS)
+Watch4,3=Apple Watch Series 4 40mm case (GPS+Cellular)
+Watch4,4=Apple Watch Series 4 44mm case (GPS+Cellular)
+Watch5,1=Apple Watch Series 5 40mm case (GPS)
+Watch5,2=Apple Watch Series 5 44mm case (GPS)
+Watch5,3=Apple Watch Series 5 40mm case (GPS+Cellular)
+Watch5,4=Apple Watch Series 5 44mm case (GPS+Cellular)
+Watch5,9=Apple Watch SE 40mm case (GPS)
+Watch5,10=Apple Watch SE 44mm case (GPS)
+Watch5,11=Apple Watch SE 40mm case (GPS+Cellular)
+Watch5,12=Apple Watch SE 44mm case (GPS+Cellular)
+Watch6,1=Apple Watch Series 6 40mm case (GPS)
+Watch6,2=Apple Watch Series 6 44mm case (GPS)
+Watch6,3=Apple Watch Series 6 40mm case (GPS+Cellular)
+Watch6,4=Apple Watch Series 6 44mm case (GPS+Cellular)
+Watch6,6=Apple Watch Series 7 41mm case (GPS)
+Watch6,7=Apple Watch Series 7 45mm case (GPS)
+Watch6,8=Apple Watch Series 7 41mm case (GPS+Cellular)
+Watch6,9=Apple Watch Series 7 45mm case (GPS+Cellular)
+Watch6,10=Apple Watch SE 40mm case (GPS)
+Watch6,11=Apple Watch SE 44mm case (GPS)
+Watch6,12=Apple Watch SE 40mm case (GPS+Cellular)
+Watch6,13=Apple Watch SE 44mm case (GPS+Cellular)
+Watch6,14=Apple Watch Series 8 41mm case (GPS)
+Watch6,15=Apple Watch Series 8 45mm case (GPS)
+Watch6,16=Apple Watch Series 8 41mm case (GPS+Cellular)
+Watch6,17=Apple Watch Series 8 45mm case (GPS+Cellular)
+Watch6,18=Apple Watch Ultra
+Watch7,1=Apple Watch Series 9 41mm case (GPS)
+Watch7,2=Apple Watch Series 9 45mm case (GPS)
+Watch7,3=Apple Watch Series 9 41mm case (GPS+Cellular)
+Watch7,4=Apple Watch Series 9 45mm case (GPS+Cellular)
+Watch7,5=Apple Watch Ultra 2
+Watch7,8=Apple Watch Series 10 42mm case (GPS)
+Watch7,9=Apple Watch Series 10 46mm case (GPS)
+Watch7,10=Apple Watch Series 10 42mm case (GPS+Cellular)
+Watch7,11=Apple Watch Series 10 46mm case (GPS+Cellular)
+Watch7,12=Apple Watch Ultra 3 49mm case
+Watch7,13=Apple Watch SE 3 40mm case
+Watch7,14=Apple Watch SE 3 44mm case
+Watch7,15=Apple Watch SE 3 40mm case (GPS+Cellular)
+Watch7,16=Apple Watch SE 3 44mm case (GPS+Cellular)
+Watch7,17=Apple Watch Series 11 42mm case
+Watch7,18=Apple Watch Series 11 46mm case
+Watch7,19=Apple Watch Series 11 42mm case (GPS+Cellular)
+Watch7,20=Apple Watch Series 11 46mm case (GPS+Cellular)`;
+
+  const devices = DEV.trim().split('\n').map(l => {
+    const i = l.indexOf('=');
+    return { id: l.slice(0, i).trim(), name: l.slice(i + 1).trim() };
+  });
+  const FAMS = ['iPhone', 'iPad', 'Apple Watch', 'iPod', 'Simulador'];
+  const PREFIX = { 'iPhone': 'iPhone', 'iPad': 'iPad', 'Apple Watch': 'Watch', 'iPod': 'iPod' };
+  const famOf = id => /^iPhone/.test(id) ? 'iPhone' : /^iPad/.test(id) ? 'iPad' : /^Watch/.test(id) ? 'Apple Watch' : /^iPod/.test(id) ? 'iPod' : 'Simulador';
+
+  /* ── Estilos ── */
+  const css = document.createElement('style');
+  css.textContent = `
+  #lockCard select{width:100%;min-height:46px;padding:12px 14px;background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:16px;color:var(--text);font-family:var(--font-sans);color-scheme:dark}
+  #lockCard select:focus{outline:none;border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-soft)}
+  #lockCard .lk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+  #lockCard .lk-grid button{height:48px}
+  #lockCard .lk-out textarea{min-height:200px;font-size:11px;margin-top:16px}
+  @media(max-width:480px){#lockCard .lk-grid{grid-template-columns:1fr}}`;
+  document.head.appendChild(css);
+
+  /* ── Tarjeta ── */
+  const sec = document.createElement('section');
+  sec.className = 'card'; sec.id = 'lockCard';
+  sec.innerHTML =
+    '<div class="card-head"><span class="step-badge">LCK</span><div><div class="card-title">Bloqueo por dispositivo</div>' +
+    '<div class="card-sub">El perfil solo se entrega al dispositivo que configures</div></div></div>' +
+    '<div class="card-body">' +
+      '<div class="row-2">' +
+        '<div class="field"><div class="field-label">' + ic('i-phone') + 'Tipo</div><select id="lkFam"></select></div>' +
+        '<div class="field"><div class="field-label">' + ic('i-layers') + 'Modelo (identificador)</div><select id="lkModel"></select></div>' +
+      '</div>' +
+      '<div class="row-2">' +
+        '<div class="field"><div class="field-label">' + ic('i-shield') + 'UDID</div><input type="text" id="lkUdid" placeholder="00008130-001A5D9E0EDA001C" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
+        '<div class="field"><div class="field-label">' + ic('i-file') + 'Serial</div><input type="text" id="lkSerial" placeholder="LR3WXCP97X" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
+      '</div>' +
+      '<div class="row-2">' +
+        '<div class="field"><div class="field-label">' + ic('i-info') + 'Versión (build)</div><input type="text" id="lkVer" placeholder="24B156" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
+        '<div class="field"><div class="field-label">' + ic('i-file') + 'IMEI (opcional)</div><input type="text" id="lkImei" placeholder="35 852599 780323 8" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
+      '</div>' +
+      '<div class="field"><div class="field-label">' + ic('i-file') + 'Email del cliente (solo referencia)</div><input type="text" id="lkMail" placeholder="cliente@correo.com" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
+      '<div class="field"><div class="field-label">' + ic('i-download') + 'URL de tu servidor (Worker)</div><input type="text" id="lkUrl" placeholder="https://mi-servidor.workers.dev" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
+      '<div class="lk-grid">' +
+        '<button class="btn-primary" id="lkGate">' + ic('i-shield') + 'Generar perfil puerta</button>' +
+        '<button id="lkWorker">' + ic('i-terminal') + 'Generar código del servidor</button>' +
+      '</div>' +
+      '<div id="lkMsg" class="status"></div>' +
+      '<div class="lk-out" id="lkOut" style="display:none">' +
+        '<textarea id="lkText" spellcheck="false" readonly></textarea>' +
+        '<div class="lk-grid"><button id="lkCopy">' + ic('i-copy') + 'Copiar</button><button id="lkDl">' + ic('i-download') + 'Descargar</button></div>' +
+      '</div>' +
+      '<div class="field-hint" style="margin-top:14px;align-items:flex-start">' + ic('i-info') +
+        'Un archivo suelto no puede rechazarse solo. Este bloque crea un perfil puerta (el que se instala) y el código del servidor que compara los datos reales del dispositivo antes de entregar tu perfil.</div>' +
+    '</div>';
+  anchor.after(sec);
+
+  const famSel = $('lkFam'), modelSel = $('lkModel'), msg = $('lkMsg'), outWrap = $('lkOut'), outText = $('lkText');
+  let outKind = null;
+
+  famSel.innerHTML = '<option value="">Cualquier tipo</option>' + FAMS.map(f => '<option>' + f + '</option>').join('');
+  function fillModels() {
+    const f = famSel.value;
+    const list = devices.filter(d => !f || famOf(d.id) === f);
+    modelSel.innerHTML = '<option value="">Cualquier modelo</option>' +
+      list.map(d => '<option value="' + esc(d.id) + '">' + esc(d.name) + ' · ' + esc(d.id) + '</option>').join('');
+  }
+  famSel.addEventListener('change', fillModels);
+  fillModels();
+
+  function say(type, html) { msg.className = 'status show ' + type; msg.innerHTML = ICONS[type] + '<div>' + html + '</div>'; }
+  const val = id => $(id).value.trim();
+
+  function rules() {
+    const r = {
+      udid: val('lkUdid'), serial: val('lkSerial'), imei: val('lkImei'),
+      version: val('lkVer'), product: modelSel.value, family: '', email: val('lkMail')
+    };
+    if (!r.product && famSel.value && PREFIX[famSel.value]) r.family = PREFIX[famSel.value];
+    return r;
+  }
+  const hasRule = r => !!(r.udid || r.serial || r.imei || r.version || r.product || r.family);
+
+  const nameOf = t => { const m = t.match(/<key>\s*PayloadDisplayName\s*<\/key>\s*<string>([^<]+)<\/string>/i); return m ? m[1].trim() : ''; };
+  const baseName = () => (nameOf(ta.value) || 'perfil').replace(/[^a-zA-Z0-9\-_ .]/g, '').trim().replace(/\s+/g, '_') || 'perfil';
+
+  function show(kind, text) {
+    outKind = kind; outText.value = text; outWrap.style.display = 'block';
+    outText.classList.remove('flash'); void outText.offsetWidth; outText.classList.add('flash');
+  }
+
+  /* ── Perfil puerta (Profile Service) ── */
+  function gateXml(url) {
+    const u = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).toUpperCase();
+    const nm = nameOf(ta.value) || 'Perfil protegido';
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' +
+      '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">\n' +
+      '<plist version="1.0">\n<dict>\n' +
+      '\t<key>PayloadContent</key>\n\t<dict>\n' +
+      '\t\t<key>URL</key>\n\t\t<string>' + xesc(url) + '</string>\n' +
+      '\t\t<key>DeviceAttributes</key>\n\t\t<array>\n' +
+      ['UDID', 'IMEI', 'SERIAL', 'PRODUCT', 'VERSION'].map(a => '\t\t\t<string>' + a + '</string>\n').join('') +
+      '\t\t</array>\n\t</dict>\n' +
+      '\t<key>PayloadDescription</key>\n\t<string>Verifica que este dispositivo esté autorizado para instalar el perfil.</string>\n' +
+      '\t<key>PayloadDisplayName</key>\n\t<string>' + xesc(nm) + '</string>\n' +
+      '\t<key>PayloadIdentifier</key>\n\t<string>com.mcs.gate.' + u.slice(0, 8).toLowerCase() + '</string>\n' +
+      '\t<key>PayloadOrganization</key>\n\t<string>' + xesc(nm) + '</string>\n' +
+      '\t<key>PayloadType</key>\n\t<string>Profile Service</string>\n' +
+      '\t<key>PayloadUUID</key>\n\t<string>' + u + '</string>\n' +
+      '\t<key>PayloadVersion</key>\n\t<integer>1</integer>\n' +
+      '</dict>\n</plist>\n';
+  }
+
+  $('lkGate').addEventListener('click', () => {
+    const url = val('lkUrl');
+    if (!url) return say('error', 'Escribe la URL de tu servidor.');
+    if (!/^https:\/\//i.test(url)) return say('error', 'La URL debe empezar con <code>https://</code>. iOS no acepta http.');
+    show('gate', gateXml(url));
+    say('success', '<strong>Perfil puerta listo.</strong> Este es el archivo que el cliente instala primero. Descárgalo o cópialo.');
+  });
+
+  /* ── Código del servidor (Cloudflare Worker) ── */
+  const WORKER = String.raw`// Servidor de bloqueo por dispositivo · Cloudflare Worker
+// Pega este código en un Worker nuevo y despliégalo.
+const RULES = __RULES__;
+const PROFILE = __PROFILE__;
+
+const norm = s => String(s || '').replace(/[\s-]/g, '').toUpperCase();
+function pick(x, k) {
+  const i = x.indexOf('<key>' + k + '</key>');
+  if (i < 0) return '';
+  const m = x.slice(i).match(/<string>([^<]*)<\/string>/);
+  return m ? m[1].trim() : '';
+}
+
+export default {
+  async fetch(req) {
+    if (req.method !== 'POST') return new Response('Servicio activo', { status: 200 });
+    const buf = await req.arrayBuffer();
+    const txt = new TextDecoder('latin1').decode(buf);
+    const a = txt.indexOf('<?xml');
+    const b = txt.indexOf('</plist>');
+    if (a < 0 || b < 0) return new Response('Solicitud no válida', { status: 400 });
+    const x = txt.slice(a, b + 8);
+    const d = {
+      UDID: pick(x, 'UDID'), SERIAL: pick(x, 'SERIAL'), IMEI: pick(x, 'IMEI'),
+      PRODUCT: pick(x, 'PRODUCT'), VERSION: pick(x, 'VERSION')
+    };
+    const r = RULES;
+    const ok =
+      (!r.udid    || norm(d.UDID)    === norm(r.udid)) &&
+      (!r.serial  || norm(d.SERIAL)  === norm(r.serial)) &&
+      (!r.imei    || norm(d.IMEI)    === norm(r.imei)) &&
+      (!r.version || norm(d.VERSION) === norm(r.version)) &&
+      (!r.product || norm(d.PRODUCT) === norm(r.product)) &&
+      (!r.family  || String(d.PRODUCT).startsWith(r.family));
+    if (!ok) return new Response('Este perfil no está autorizado para este dispositivo.', { status: 403 });
+    return new Response(PROFILE, {
+      status: 200,
+      headers: { 'Content-Type': 'application/x-apple-aspen-config' }
+    });
+  }
+};
+`;
+
+  $('lkWorker').addEventListener('click', () => {
+    const t = ta.value;
+    if (!t.trim()) return say('error', 'Primero carga el perfil que quieres proteger.');
+    const r = rules();
+    if (!hasRule(r)) return say('error', 'Llena al menos un dato (UDID, serial, versión, modelo o tipo).');
+    const code = WORKER
+      .replace('__RULES__', () => JSON.stringify(r, null, 2))
+      .replace('__PROFILE__', () => JSON.stringify(t));
+    show('worker', code);
+    say('success', '<strong>Código generado</strong> con tu perfil y las reglas dentro. Los campos vacíos no se verifican.');
+  });
+
+  /* ── Copiar / descargar ── */
+  $('lkCopy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(outText.value); say('success', 'Copiado al portapapeles.'); }
+    catch (e) { say('error', 'No se pudo copiar. Selecciona el texto y cópialo a mano.'); }
+  });
+  $('lkDl').addEventListener('click', () => {
+    if (!outText.value) return;
+    const gate = outKind === 'gate';
+    const name = gate ? baseName() + '-puerta.mobileconfig' : 'worker.js';
+    const type = gate ? 'application/x-apple-aspen-config' : 'text/javascript';
+    const url = URL.createObjectURL(new Blob([outText.value], { type: type }));
+    const a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+    say('info', 'Archivo <code>' + esc(name) + '</code> enviado a descargas.');
+  });
+})();
+</script>
+
 </body>
 </html>
