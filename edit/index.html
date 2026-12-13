@@ -2140,8 +2140,8 @@
   });
 })();
 </script>
-<!-- ═══ MobileConfig Studio · BLOQUEO POR DISPOSITIVO ═══
-     Pega todo este bloque justo ANTES de </body>, debajo de tu último <script>.
+<!-- ═══ MobileConfig Studio · BLOQUEO POR DISPOSITIVO (servidor único) ═══
+     Borra el bloque anterior de bloqueo y pega este justo ANTES de </body>.
      No modifica nada del código existente. -->
 <script>
 (function () {
@@ -2404,13 +2404,18 @@ Watch7,20=Apple Watch Series 11 46mm case (GPS+Cellular)`;
   const PREFIX = { 'iPhone': 'iPhone', 'iPad': 'iPad', 'Apple Watch': 'Watch', 'iPod': 'iPod' };
   const famOf = id => /^iPhone/.test(id) ? 'iPhone' : /^iPad/.test(id) ? 'iPad' : /^Watch/.test(id) ? 'Apple Watch' : /^iPod/.test(id) ? 'iPod' : 'Simulador';
 
+  /* Si quedó la tarjeta de la versión anterior, se reemplaza */
+  const oldCard = $('lockCard');
+  if (oldCard) oldCard.remove();
+
   /* ── Estilos ── */
   const css = document.createElement('style');
   css.textContent = `
   #lockCard select{width:100%;min-height:46px;padding:12px 14px;background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);font-size:16px;color:var(--text);font-family:var(--font-sans);color-scheme:dark}
   #lockCard select:focus{outline:none;border-color:var(--accent-line);box-shadow:0 0 0 3px var(--accent-soft)}
   #lockCard .lk-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-  #lockCard .lk-grid button{height:48px}
+  #lockCard .lk-grid button,#lockCard .lk-full{height:48px}
+  #lockCard .lk-full{width:100%;margin-top:10px}
   #lockCard .lk-out textarea{min-height:200px;font-size:11px;margin-top:16px}
   @media(max-width:480px){#lockCard .lk-grid{grid-template-columns:1fr}}`;
   document.head.appendChild(css);
@@ -2420,14 +2425,22 @@ Watch7,20=Apple Watch Series 11 46mm case (GPS+Cellular)`;
   sec.className = 'card'; sec.id = 'lockCard';
   sec.innerHTML =
     '<div class="card-head"><span class="step-badge">LCK</span><div><div class="card-title">Bloqueo por dispositivo</div>' +
-    '<div class="card-sub">El perfil solo se entrega al dispositivo que configures</div></div></div>' +
+    '<div class="card-sub">Un solo servidor para todos tus clientes</div></div></div>' +
     '<div class="card-body">' +
+      '<div class="divider">Paso único (una sola vez)</div>' +
+      '<div class="field"><div class="field-label">' + ic('i-download') + 'URL de tu servidor (Worker)</div>' +
+        '<input type="text" id="lkUrl" placeholder="https://mi-servidor.workers.dev" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
+      '<div class="lk-grid">' +
+        '<button id="lkWorker">' + ic('i-terminal') + 'Código del servidor</button>' +
+        '<button class="btn-primary" id="lkGate">' + ic('i-shield') + 'Perfil puerta</button>' +
+      '</div>' +
+      '<div class="divider">Cada cliente nuevo</div>' +
       '<div class="row-2">' +
         '<div class="field"><div class="field-label">' + ic('i-phone') + 'Tipo</div><select id="lkFam"></select></div>' +
         '<div class="field"><div class="field-label">' + ic('i-layers') + 'Modelo (identificador)</div><select id="lkModel"></select></div>' +
       '</div>' +
       '<div class="row-2">' +
-        '<div class="field"><div class="field-label">' + ic('i-shield') + 'UDID</div><input type="text" id="lkUdid" placeholder="00008130-001A5D9E0EDA001C" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
+        '<div class="field"><div class="field-label">' + ic('i-shield') + 'UDID (obligatorio)</div><input type="text" id="lkUdid" placeholder="00008130-001A5D9E0EDA001C" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
         '<div class="field"><div class="field-label">' + ic('i-file') + 'Serial</div><input type="text" id="lkSerial" placeholder="LR3WXCP97X" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
       '</div>' +
       '<div class="row-2">' +
@@ -2435,23 +2448,20 @@ Watch7,20=Apple Watch Series 11 46mm case (GPS+Cellular)`;
         '<div class="field"><div class="field-label">' + ic('i-file') + 'IMEI (opcional)</div><input type="text" id="lkImei" placeholder="35 852599 780323 8" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
       '</div>' +
       '<div class="field"><div class="field-label">' + ic('i-file') + 'Email del cliente (solo referencia)</div><input type="text" id="lkMail" placeholder="cliente@correo.com" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
-      '<div class="field"><div class="field-label">' + ic('i-download') + 'URL de tu servidor (Worker)</div><input type="text" id="lkUrl" placeholder="https://mi-servidor.workers.dev" autocomplete="off" autocapitalize="none" spellcheck="false"></div>' +
-      '<div class="lk-grid">' +
-        '<button class="btn-primary" id="lkGate">' + ic('i-shield') + 'Generar perfil puerta</button>' +
-        '<button id="lkWorker">' + ic('i-terminal') + 'Generar código del servidor</button>' +
-      '</div>' +
+      '<button class="btn-primary lk-full" id="lkEntry">' + ic('i-layers') + 'Generar entrada del cliente</button>' +
       '<div id="lkMsg" class="status"></div>' +
       '<div class="lk-out" id="lkOut" style="display:none">' +
         '<textarea id="lkText" spellcheck="false" readonly></textarea>' +
         '<div class="lk-grid"><button id="lkCopy">' + ic('i-copy') + 'Copiar</button><button id="lkDl">' + ic('i-download') + 'Descargar</button></div>' +
+        '<button class="lk-full" id="lkCopyKey" style="display:none">' + ic('i-shield') + 'Copiar clave (UDID)</button>' +
       '</div>' +
       '<div class="field-hint" style="margin-top:14px;align-items:flex-start">' + ic('i-info') +
-        'Un archivo suelto no puede rechazarse solo. Este bloque crea un perfil puerta (el que se instala) y el código del servidor que compara los datos reales del dispositivo antes de entregar tu perfil.</div>' +
+        'El servidor y el perfil puerta se hacen una sola vez. Después, cada cliente nuevo es solo una entrada en la lista de Cloudflare.</div>' +
     '</div>';
   anchor.after(sec);
 
-  const famSel = $('lkFam'), modelSel = $('lkModel'), msg = $('lkMsg'), outWrap = $('lkOut'), outText = $('lkText');
-  let outKind = null;
+  const famSel = $('lkFam'), modelSel = $('lkModel'), msg = $('lkMsg'), outWrap = $('lkOut'), outText = $('lkText'), keyBtn = $('lkCopyKey');
+  let outKind = null, curKey = '';
 
   famSel.innerHTML = '<option value="">Cualquier tipo</option>' + FAMS.map(f => '<option>' + f + '</option>').join('');
   function fillModels() {
@@ -2466,21 +2476,11 @@ Watch7,20=Apple Watch Series 11 46mm case (GPS+Cellular)`;
   function say(type, html) { msg.className = 'status show ' + type; msg.innerHTML = ICONS[type] + '<div>' + html + '</div>'; }
   const val = id => $(id).value.trim();
 
-  function rules() {
-    const r = {
-      udid: val('lkUdid'), serial: val('lkSerial'), imei: val('lkImei'),
-      version: val('lkVer'), product: modelSel.value, family: '', email: val('lkMail')
-    };
-    if (!r.product && famSel.value && PREFIX[famSel.value]) r.family = PREFIX[famSel.value];
-    return r;
-  }
-  const hasRule = r => !!(r.udid || r.serial || r.imei || r.version || r.product || r.family);
-
   const nameOf = t => { const m = t.match(/<key>\s*PayloadDisplayName\s*<\/key>\s*<string>([^<]+)<\/string>/i); return m ? m[1].trim() : ''; };
-  const baseName = () => (nameOf(ta.value) || 'perfil').replace(/[^a-zA-Z0-9\-_ .]/g, '').trim().replace(/\s+/g, '_') || 'perfil';
 
   function show(kind, text) {
     outKind = kind; outText.value = text; outWrap.style.display = 'block';
+    keyBtn.style.display = kind === 'entry' ? 'flex' : 'none';
     outText.classList.remove('flash'); void outText.offsetWidth; outText.classList.add('flash');
   }
 
@@ -2511,15 +2511,12 @@ Watch7,20=Apple Watch Series 11 46mm case (GPS+Cellular)`;
     if (!url) return say('error', 'Escribe la URL de tu servidor.');
     if (!/^https:\/\//i.test(url)) return say('error', 'La URL debe empezar con <code>https://</code>. iOS no acepta http.');
     show('gate', gateXml(url));
-    say('success', '<strong>Perfil puerta listo.</strong> Este es el archivo que el cliente instala primero. Descárgalo o cópialo.');
+    say('success', '<strong>Perfil puerta listo.</strong> Es el mismo para todos tus clientes. Descárgalo y súbelo a tu página de GitHub.');
   });
 
-  /* ── Código del servidor (Cloudflare Worker) ── */
-  const WORKER = String.raw`// Servidor de bloqueo por dispositivo · Cloudflare Worker
-// Pega este código en un Worker nuevo y despliégalo.
-const RULES = __RULES__;
-const PROFILE = __PROFILE__;
-
+  /* ── Código del servidor único (Cloudflare Worker + KV) ── */
+  const WORKER = String.raw`// Servidor único de bloqueo por dispositivo · Cloudflare Worker
+// Requiere un KV enlazado con el nombre de variable: CLIENTES
 const norm = s => String(s || '').replace(/[\s-]/g, '').toUpperCase();
 function pick(x, k) {
   const i = x.indexOf('<key>' + k + '</key>');
@@ -2527,10 +2524,12 @@ function pick(x, k) {
   const m = x.slice(i).match(/<string>([^<]*)<\/string>/);
   return m ? m[1].trim() : '';
 }
+const deny = () => new Response('Este perfil no está autorizado para este dispositivo.', { status: 403 });
 
 export default {
-  async fetch(req) {
+  async fetch(req, env) {
     if (req.method !== 'POST') return new Response('Servicio activo', { status: 200 });
+    if (!env.CLIENTES) return new Response('Falta enlazar el KV CLIENTES', { status: 500 });
     const buf = await req.arrayBuffer();
     const txt = new TextDecoder('latin1').decode(buf);
     const a = txt.indexOf('<?xml');
@@ -2541,16 +2540,19 @@ export default {
       UDID: pick(x, 'UDID'), SERIAL: pick(x, 'SERIAL'), IMEI: pick(x, 'IMEI'),
       PRODUCT: pick(x, 'PRODUCT'), VERSION: pick(x, 'VERSION')
     };
-    const r = RULES;
-    const ok =
-      (!r.udid    || norm(d.UDID)    === norm(r.udid)) &&
+    const key = norm(d.UDID);
+    const raw = key ? await env.CLIENTES.get(key) : null;
+    if (!raw) return deny();
+    let r;
+    try { r = JSON.parse(raw); } catch (e) { return new Response('Entrada dañada', { status: 500 }); }
+    const ok = r.profile &&
       (!r.serial  || norm(d.SERIAL)  === norm(r.serial)) &&
       (!r.imei    || norm(d.IMEI)    === norm(r.imei)) &&
       (!r.version || norm(d.VERSION) === norm(r.version)) &&
       (!r.product || norm(d.PRODUCT) === norm(r.product)) &&
       (!r.family  || String(d.PRODUCT).startsWith(r.family));
-    if (!ok) return new Response('Este perfil no está autorizado para este dispositivo.', { status: 403 });
-    return new Response(PROFILE, {
+    if (!ok) return deny();
+    return new Response(r.profile, {
       status: 200,
       headers: { 'Content-Type': 'application/x-apple-aspen-config' }
     });
@@ -2559,15 +2561,25 @@ export default {
 `;
 
   $('lkWorker').addEventListener('click', () => {
+    show('worker', WORKER);
+    say('success', '<strong>Código del servidor listo.</strong> Se pega una sola vez en Cloudflare y no lleva datos de clientes.');
+  });
+
+  /* ── Entrada de cliente (clave + valor para el KV) ── */
+  $('lkEntry').addEventListener('click', () => {
     const t = ta.value;
-    if (!t.trim()) return say('error', 'Primero carga el perfil que quieres proteger.');
-    const r = rules();
-    if (!hasRule(r)) return say('error', 'Llena al menos un dato (UDID, serial, versión, modelo o tipo).');
-    const code = WORKER
-      .replace('__RULES__', () => JSON.stringify(r, null, 2))
-      .replace('__PROFILE__', () => JSON.stringify(t));
-    show('worker', code);
-    say('success', '<strong>Código generado</strong> con tu perfil y las reglas dentro. Los campos vacíos no se verifican.');
+    if (!t.trim()) return say('error', 'Primero carga el perfil que quieres entregar a este cliente.');
+    const key = val('lkUdid').replace(/[\s-]/g, '').toUpperCase();
+    if (!key) return say('error', 'El UDID es obligatorio: es la clave con la que el servidor encuentra al cliente.');
+    if (!/^([0-9A-F]{24}|[0-9A-F]{40})$/.test(key)) return say('error', 'El UDID no parece válido. Debe tener 24 o 40 caracteres (números y letras A-F).');
+    const r = {
+      serial: val('lkSerial'), imei: val('lkImei'), version: val('lkVer'),
+      product: modelSel.value, family: '', email: val('lkMail'), profile: t
+    };
+    if (!r.product && famSel.value && PREFIX[famSel.value]) r.family = PREFIX[famSel.value];
+    curKey = key;
+    show('entry', JSON.stringify(r));
+    say('success', '<strong>Entrada lista.</strong> Clave: <code>' + esc(key) + '</code>. En el KV de Cloudflare agrega una entrada con esa clave y, como valor, el texto de abajo. Los campos vacíos no se verifican.');
   });
 
   /* ── Copiar / descargar ── */
@@ -2575,11 +2587,17 @@ export default {
     try { await navigator.clipboard.writeText(outText.value); say('success', 'Copiado al portapapeles.'); }
     catch (e) { say('error', 'No se pudo copiar. Selecciona el texto y cópialo a mano.'); }
   });
+  keyBtn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(curKey); say('success', 'Clave copiada: <code>' + esc(curKey) + '</code>'); }
+    catch (e) { say('error', 'No se pudo copiar la clave.'); }
+  });
   $('lkDl').addEventListener('click', () => {
     if (!outText.value) return;
-    const gate = outKind === 'gate';
-    const name = gate ? baseName() + '-puerta.mobileconfig' : 'worker.js';
-    const type = gate ? 'application/x-apple-aspen-config' : 'text/javascript';
+    const base = (nameOf(ta.value) || 'perfil').replace(/[^a-zA-Z0-9\-_ .]/g, '').trim().replace(/\s+/g, '_') || 'perfil';
+    let name, type;
+    if (outKind === 'gate') { name = base + '-puerta.mobileconfig'; type = 'application/x-apple-aspen-config'; }
+    else if (outKind === 'entry') { name = 'cliente-' + curKey.slice(0, 8) + '.json'; type = 'application/json'; }
+    else { name = 'worker.js'; type = 'text/javascript'; }
     const url = URL.createObjectURL(new Blob([outText.value], { type: type }));
     const a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener';
     document.body.appendChild(a); a.click(); a.remove();
