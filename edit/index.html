@@ -2606,6 +2606,222 @@ export default {
   });
 })();
 </script>
+<!-- ═══ MobileConfig Studio · CARGAS BASE64 ═══ -->
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const ta = $('original');
+  const anchor = $('status') && $('status').closest('.card');
+  if (!ta || !anchor) return;
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const xesc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const unesc = s => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;|&#39;/g, "'").replace(/&amp;/g, '&');
+  const ic = n => '<svg class="icon"><use href="#' + n + '"/></svg>';
+  const isB64 = s => /^[A-Za-z0-9+/]*={0,2}$/.test(s);
+
+  /* ── Lee el plist conservando las posiciones de cada etiqueta ── */
+  function parse(t) {
+    const re = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[\s\S]*?>|<(\/?)([A-Za-z]+)[^>]*?(\/?)>/g;
+    const root = { tag: 'doc', kids: [] }, stack = [root];
+    let m;
+    while ((m = re.exec(t)) !== null) {
+      if (!m[2]) continue;
+      const end = m.index + m[0].length, top = stack[stack.length - 1];
+      if (m[1]) {
+        if (top.tag !== m[2]) return null;
+        top.innerEnd = m.index; top.end = end; stack.pop();
+      } else {
+        const n = { tag: m[2], start: m.index, innerStart: end, innerEnd: end, end: end, self: !!m[3], kids: [], parent: top };
+        top.kids.push(n);
+        if (!n.self) stack.push(n);
+      }
+    }
+    return stack.length === 1 ? root : null;
+  }
+
+  const inner = (t, n) => t.slice(n.innerStart, n.innerEnd);
+  function entries(t, d) {
+    const o = {};
+    for (let i = 0; i < d.kids.length - 1; i++)
+      if (d.kids[i].tag === 'key') o[unesc(inner(t, d.kids[i]).trim())] = { key: d.kids[i], val: d.kids[i + 1] };
+    return o;
+  }
+
+  /* ── Busca cada base64 y la carga a la que pertenece ── */
+  function scan(t) {
+    const root = parse(t), out = [];
+    if (!root) return null;
+    (function walk(n) {
+      if (n.tag === 'data' || n.tag === 'string') {
+        let raw = inner(t, n).trim(), prefix = '';
+        const uri = raw.match(/^(data:[^;,]+;base64,)([\s\S]*)$/i);
+        if (uri) { prefix = uri[1]; raw = uri[2]; }
+        const b64 = raw.replace(/\s+/g, '');
+        const plain = n.tag === 'string' && b64.length >= 64 && b64.length % 4 === 0 && !/\s/.test(raw) && isB64(b64) && /[A-Z]/.test(b64) && /[a-z]/.test(b64);
+        if (n.tag === 'data' || uri || plain) {
+          let dict = null, top = null;
+          for (let p = n.parent; p; p = p.parent) {
+            if (p.tag !== 'dict') continue;
+            top = p;
+            if (!dict && entries(t, p).PayloadType) dict = p;
+          }
+          dict = dict || top;
+          if (dict) {
+            const e = entries(t, dict), own = entries(t, n.parent);
+            const prev = n.parent.kids[n.parent.kids.indexOf(n) - 1];
+            const str = k => e[k] ? unesc(inner(t, e[k].val)) : '';
+            out.push({
+              node: n, dict: dict, b64: b64, prefix: prefix,
+              key: n.parent.tag === 'dict' && prev && prev.tag === 'key' ? prev : null,
+              name: str('PayloadDisplayName'), type: str('PayloadType'), isRoot: dict === top,
+              field: Object.keys(own).find(k => own[k].val === n) || '(en una lista)'
+            });
+          }
+        }
+      }
+      n.kids.forEach(walk);
+    })(root);
+    return out;
+  }
+
+  /* ── Edición de texto ── */
+  function cut(t, s, e) {
+    const ls = t.lastIndexOf('\n', s - 1) + 1;
+    if (/^[ \t]*$/.test(t.slice(ls, s))) s = ls;
+    const m = t.slice(e).match(/^[ \t]*\r?\n/);
+    if (m) e += m[0].length;
+    return t.slice(0, s) + t.slice(e);
+  }
+  function setValue(t, n, content) {
+    return t.slice(0, n.start) + '<' + n.tag + '>' + content + '</' + n.tag + '>' + t.slice(n.end);
+  }
+  function setName(t, it, name) {
+    const e = entries(t, it.dict).PayloadDisplayName;
+    if (e) return setValue(t, e.val, xesc(name));
+    const p = it.dict.innerEnd;
+    return t.slice(0, p) + '\t<key>PayloadDisplayName</key>\n\t<string>' + xesc(name) + '</string>\n' + t.slice(p);
+  }
+
+  /* ── Interfaz ── */
+  const css = document.createElement('style');
+  css.textContent = '#b64Card .b64-item{padding:14px;background:var(--bg-soft);border:1px solid var(--border);border-radius:var(--radius-sm);margin-bottom:12px}' +
+    '#b64Card textarea{min-height:90px;max-height:220px;font-size:11px;word-break:break-all}' +
+    '#b64Card input{font-size:16px}#b64Card .icon-actions button{min-height:44px}';
+  document.head.appendChild(css);
+
+  const sec = document.createElement('section');
+  sec.className = 'card'; sec.id = 'b64Card'; sec.hidden = true;
+  sec.innerHTML = '<div class="card-head"><span class="step-badge">B64</span><div><div class="card-title">Cargas con base64</div><div class="card-sub" id="b64Sub"></div></div></div>' +
+    '<div class="card-body"><div id="b64List"></div><button class="btn-ghost btn-block" id="b64Undo" disabled>' + ic('i-undo') + 'Deshacer</button>' +
+    '<div id="b64Msg" class="status"></div><input type="file" id="b64File" hidden></div>';
+  anchor.after(sec);
+
+  const list = $('b64List'), fileEl = $('b64File'), undoBtn = $('b64Undo');
+  let items = [], last = null, history = [], pending = null;
+
+  function say(type, text) {
+    const m = $('b64Msg'); m.className = 'status show ' + type; m.textContent = text;
+  }
+  const btn = (act, i, icon, label, cls) => '<button class="' + (cls || 'btn-ghost') + '" data-act="' + act + '" data-i="' + i + '">' + ic(icon) + label + '</button>';
+
+  function render() {
+    last = ta.value;
+    const found = scan(last);
+    items = found || [];
+    sec.hidden = !last.trim() || (!items.length && !history.length);
+    $('b64Sub').textContent = items.length + (items.length === 1 ? ' base64 encontrado' : ' base64 encontrados');
+    list.innerHTML = items.map((it, i) =>
+      '<div class="b64-item"><div class="chips"><span class="chip key">' + esc(it.field) + '</span>' +
+      (it.type ? '<span class="chip">' + esc(it.type) + '</span>' : '') +
+      '<span class="chip">' + (it.b64 ? Math.ceil(it.b64.length * 3 / 4 / 1024) + ' KB' : 'vacío') + '</span></div>' +
+      '<div class="field-label">' + (it.isRoot ? 'Nombre del perfil' : 'Nombre de la carga') + '</div>' +
+      '<input type="text" id="b64n' + i + '" value="' + esc(it.name) + '" placeholder="Sin nombre">' +
+      '<div class="icon-actions" style="margin-bottom:14px">' + btn('name', i, 'i-check', 'Guardar nombre') + btn('noname', i, 'i-x', 'Dejar nombre vacío') + btn('delname', i, 'i-trash', 'Quitar nombre') + '</div>' +
+      '<div class="field-label">Código base64</div><textarea id="b64t' + i + '" spellcheck="false">' + esc(it.b64) + '</textarea>' +
+      '<div class="icon-actions">' + btn('apply', i, 'i-check', 'Aplicar edición', 'btn-primary') + btn('file', i, 'i-upload', 'Reemplazar con archivo') +
+      btn('copy', i, 'i-copy', 'Copiar') + btn('empty', i, 'i-x', 'Vaciar') + btn('remove', i, 'i-trash', 'Eliminar base64') +
+      (it.isRoot ? '' : btn('payload', i, 'i-trash', 'Eliminar carga completa')) + '</div></div>'
+    ).join('');
+  }
+
+  function write(t) {
+    ta.value = t;
+    ta.dispatchEvent(new Event('input'));
+    render();
+  }
+  function commit(t, msg) {
+    const before = ta.value;
+    if (t === before) return say('warning', 'No hay nada que cambiar.');
+    if (new DOMParser().parseFromString(t, 'application/xml').querySelector('parsererror'))
+      return say('error', 'El cambio dejaría el XML inválido, así que no se aplicó.');
+    history.push(before); if (history.length > 10) history.shift();
+    undoBtn.disabled = false;
+    write(t);
+    say('success', msg);
+  }
+
+  list.addEventListener('click', async e => {
+    const b = e.target.closest('button[data-act]');
+    if (!b) return;
+    if (ta.value !== last) { render(); return say('warning', 'El perfil cambió. Toca de nuevo.'); }
+    const i = +b.dataset.i, it = items[i], act = b.dataset.act, t = ta.value;
+    if (!it) return;
+    if ((act === 'remove' || act === 'payload') && !b.dataset.arm) {
+      b.dataset.arm = '1'; b.textContent = 'Toca otra vez para confirmar'; return;
+    }
+    if (act === 'name') commit(setName(t, it, $('b64n' + i).value), 'Nombre guardado.');
+    else if (act === 'noname') commit(setName(t, it, ''), 'El nombre quedó vacío.');
+    else if (act === 'delname') {
+      const n = entries(t, it.dict).PayloadDisplayName;
+      if (!n) return say('warning', 'Esta carga no tiene nombre.');
+      commit(cut(t, n.key.start, n.val.end), 'Se quitó la clave del nombre.');
+    }
+    else if (act === 'apply') {
+      const v = $('b64t' + i).value.replace(/^\s*data:[^,]*,/i, '').replace(/\s+/g, '');
+      if (!isB64(v) || v.length % 4) return say('error', 'Ese texto no es un base64 válido.');
+      commit(setValue(t, it.node, v ? it.prefix + v : ''), 'Base64 actualizado.');
+    }
+    else if (act === 'empty') commit(setValue(t, it.node, ''), 'El base64 quedó vacío. La clave se conserva.');
+    else if (act === 'remove') commit(cut(t, it.key ? it.key.start : it.node.start, it.node.end), 'Base64 eliminado.');
+    else if (act === 'payload') commit(cut(t, it.dict.start, it.dict.end), 'Carga completa eliminada.');
+    else if (act === 'file') { pending = { i: i, text: t }; fileEl.click(); }
+    else if (act === 'copy') {
+      try { await navigator.clipboard.writeText(it.b64); say('success', 'Base64 copiado.'); }
+      catch (err) { say('error', 'No se pudo copiar. Selecciona el texto a mano.'); }
+    }
+  });
+
+  fileEl.addEventListener('change', () => {
+    const f = fileEl.files[0], p = pending;
+    fileEl.value = ''; pending = null;
+    if (!f || !p) return;
+    const r = new FileReader();
+    r.onload = () => {
+      if (ta.value !== p.text) return say('warning', 'El perfil cambió. Intenta de nuevo.');
+      const it = items[p.i], url = String(r.result), v = url.slice(url.indexOf(',') + 1);
+      const prefix = it.prefix ? 'data:' + (f.type || 'application/octet-stream') + ';base64,' : '';
+      commit(setValue(p.text, it.node, prefix + v), 'Reemplazado con ' + f.name + '.');
+    };
+    r.onerror = () => say('error', 'No se pudo leer el archivo.');
+    r.readAsDataURL(f);
+  });
+
+  undoBtn.addEventListener('click', () => {
+    if (!history.length) return;
+    const t = history.pop();
+    undoBtn.disabled = !history.length;
+    write(t);
+    say('info', 'Cambio deshecho.');
+  });
+
+  $('resetBtn').addEventListener('click', () => { history = []; undoBtn.disabled = true; $('b64Msg').className = 'status'; });
+  $('fileInput').addEventListener('change', () => { history = []; undoBtn.disabled = true; $('b64Msg').className = 'status'; });
+  setInterval(() => { if (ta.value !== last) render(); }, 700);
+  render();
+})();
+</script>
 
 </body>
 </html>
