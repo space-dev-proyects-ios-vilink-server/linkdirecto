@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prensa de Código</title>
+<meta name="claude:search" content="Estudio para minificar, comprimir, cifrar y firmar código y archivos por lotes, con GZIP, Deflate y Base64. Incluye comparador de métodos, cargadores para Android, iOS, web y Python, verificación de firma e historial.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f1f0f8;--card:#fff;--ink:#1a1538;--mute:#5f5a7d;--line:#d6d3e8;--acc:#5532e0;--on:#fff;--hot:#a85b00;--code:#f8f7fd}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#15112b;--card:#1f1a3d;--ink:#eeecfa;--mute:#a9a3cc;--line:#393260;--acc:#a18bff;--on:#15112b;--hot:#ffb454;--code:#18132f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#15112b;--card:#1f1a3d;--ink:#eeecfa;--mute:#a9a3cc;--line:#393260;--acc:#a18bff;--on:#15112b;--hot:#ffb454;--code:#18132f;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Sora,system-ui,sans-serif}
+main{max-width:1040px;margin:auto;padding:16px 14px 100px}
+header{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.3rem;margin-bottom:12px;color:var(--acc)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+nav button{flex:1;flex-direction:column;gap:2px;border:0;background:none;font-size:.72rem;color:var(--mute)}
+nav button[aria-selected=true]{color:var(--acc);box-shadow:inset 0 3px var(--acc)}
+@media(min-width:820px){nav{position:static;border:0;background:none;margin-bottom:12px;gap:6px}nav button{flex:0;flex-direction:row;padding:9px 16px;font-size:.9rem}.split{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.row>*{flex:1 1 130px;min-width:0}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%}
+textarea{font:12px/1.5 'JetBrains Mono',monospace;background:var(--code);min-height:190px;resize:vertical}
+button{display:flex;align-items:center;justify-content:center;gap:7px;cursor:pointer;font-weight:600}
+.go{background:var(--acc);color:var(--on);border-color:var(--acc);padding:13px}
+[aria-pressed=true]{border-color:var(--acc);color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+svg{width:18px;height:18px;flex:none}
+#drop{border:2px dashed var(--line);border-radius:10px;padding:14px;text-align:center;display:block;cursor:pointer;color:var(--mute)}
+#drop.over{border-color:var(--acc);color:var(--acc)}
+.chk{display:flex;gap:6px;align-items:center}.chk input{width:auto}
+.big{font-size:3rem;font-weight:800;color:var(--hot);line-height:1.1}
+table{width:100%;border-collapse:collapse;font-size:.82rem}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);word-break:break-word}
+.meter{height:6px;background:var(--acc);border-radius:3px}
+#msg{position:fixed;left:14px;right:14px;bottom:calc(72px + env(safe-area-inset-bottom,0px));max-width:600px;margin:auto;background:var(--ink);color:var(--bg);padding:11px 14px;border-radius:10px;z-index:6}
+#msg:empty{display:none}p,small{color:var(--mute)}
+</style></head><body><main>
+<header><i data-lucide="combine"></i>Prensa de Código</header>
+<nav role="tablist">
+<button data-tab="t1" aria-selected="true"><i data-lucide="package"></i>Comprimir</button>
+<button data-tab="t2"><i data-lucide="shield-check"></i>Restaurar</button>
+<button data-tab="t3"><i data-lucide="history"></i>Historial</button>
+<button data-tab="t4"><i data-lucide="key-round"></i>Firma</button></nav>
+
+<div id="t1" class="tab split">
+<div><div class="card">
+<label id="drop"><i data-lucide="upload-cloud"></i><div id="dt">Arrastra o toca para elegir uno o varios archivos</div><input type="file" id="file" multiple hidden></label>
+<div class="row"><textarea id="src" placeholder="O pega tu código aquí (Ctrl + Enter comprime)" spellcheck="false"></textarea></div>
+<small id="count"></small></div>
+<div class="card">
+<div class="row"><button class="plat" data-p="Android" aria-pressed="true"><i data-lucide="smartphone"></i>Android</button><button class="plat" data-p="iOS" aria-pressed="false"><i data-lucide="tablet-smartphone"></i>iOS</button></div>
+<div class="row"><label>Lenguaje<select id="lang"><option value="auto">Detectar automáticamente</option><option value="js">JavaScript</option><option value="json">JSON</option><option value="xml">XML, SVG, plist</option><option value="html">HTML (con CSS y JS internos)</option><option value="css">CSS</option><option value="c">C, C++, Java, C#, Kotlin, Swift, Go, Rust</option><option value="raw">Otro (sin alterar)</option></select></label>
+<label>Método<select id="mode"><option value="gz">GZIP nivel 9</option><option value="df">Deflate nivel 9</option><option value="b64">Base64</option><option value="min">Solo minificar</option></select></label></div>
+<div class="row"><label class="chk"><input type="checkbox" id="mangle" checked>Acortar variables JS</label><label class="chk"><input type="checkbox" id="nolog">Quitar console.* JS</label></div>
+<div class="row"><input type="password" id="pass" placeholder="Contraseña para cifrar (opcional)" autocomplete="new-password"><input id="signer" placeholder="Nombre del firmante"></div>
+<button class="go" id="run"><i data-lucide="zap"></i>Comprimir</button></div></div>
+
+<div id="res" hidden>
+<div class="card"><div class="big" id="pct"></div><div id="sum"></div>
+<div class="row"><select id="pick" aria-label="Archivo"></select></div>
+<textarea id="out" readonly></textarea>
+<div class="row"><button id="cp"><i data-lucide="copy"></i>Copiar</button><button id="dl"><i data-lucide="download"></i>Descargar</button></div>
+<div class="row"><button id="cpk"><i data-lucide="file-signature"></i>Copiar firmado</button><button id="zip"><i data-lucide="file-archive"></i>ZIP firmado</button></div></div>
+<div class="card"><b>Comparador de métodos</b><table id="cmp"></table></div>
+<div class="card"><div class="row"><select id="target" aria-label="Cargador"><option value="nat">Cargador nativo</option><option value="web">Cargador web (JavaScript)</option><option value="py">Cargador Python</option></select><button id="cpl"><i data-lucide="copy"></i>Copiar cargador</button></div><textarea id="loader" readonly></textarea></div>
+</div></div>
+
+<div id="t2" class="tab" hidden><div class="card"><textarea id="in2" placeholder="Pega un paquete firmado o un Base64"></textarea>
+<div class="row"><label>Abrir paquete<input type="file" id="pf"></label><label>Contraseña<input type="password" id="pass2"></label></div>
+<button class="go" id="open"><i data-lucide="package-open"></i>Verificar y restaurar</button></div>
+<div class="card" id="back" hidden><p id="info"></p><textarea id="out2" readonly></textarea><div class="row"><button id="cp2"><i data-lucide="copy"></i>Copiar</button><button id="dl2"><i data-lucide="download"></i>Descargar original</button></div></div></div>
+
+<div id="t3" class="tab" hidden><div class="card"><p>Últimos 10 resultados guardados en este navegador.</p><table id="hist"></table><div class="row"><button id="clr"><i data-lucide="trash-2"></i>Borrar historial</button></div></div></div>
+
+<div id="t4" class="tab" hidden><div class="card"><p>Tu clave privada vive en este navegador. Expórtala como respaldo y no la compartas.</p><p id="fp"></p>
+<div class="row"><button id="exp"><i data-lucide="download"></i>Exportar clave</button><label>Importar clave<input type="file" id="imp"></label></div></div></div>
+</main><div id="msg" role="status"></div>
+<script src="https://cdn.jsdelivr.net/npm/source-map@0.7.3/dist/source-map.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/terser@5.31.6/dist/bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/csso@5.0.5/dist/csso.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),all=s=>document.querySelectorAll(s),enc=new TextEncoder();
+let plat='Android',files=[],results=[],key,memKey,hist=[],restored;
+try{lucide.createIcons()}catch(e){}
+try{hist=JSON.parse(localStorage.getItem('prensaHist'))||[]}catch(e){}
+let tm;const say=t=>{$('msg').textContent=t;clearTimeout(tm);tm=setTimeout(()=>$('msg').textContent='',6000)};
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+const hex=async u=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',u))].map(x=>x.toString(16).padStart(2,'0')).join('');
+const utf=u=>{try{const t=new TextDecoder('utf-8',{fatal:true,ignoreBOM:true}).decode(u);return t.includes('\0')?null:t}catch(e){return null}};
+const pack={gz:u=>fflate.gzipSync(u,{level:9}),df:u=>fflate.deflateSync(u,{level:9}),b64:u=>u,min:u=>u};
+const unpack={gz:u=>fflate.gunzipSync(u),df:u=>fflate.inflateSync(u),b64:u=>u,min:u=>u};
+const names={gz:'GZIP',df:'Deflate',b64:'Base64',min:'Minificado'};
+
+function detect(n,t){const x=n.split('.').pop().toLowerCase(),m={js:'js',mjs:'js',json:'json',xml:'xml',svg:'xml',plist:'xml',mobileconfig:'xml',html:'html',htm:'html',css:'css',c:'c',h:'c',cpp:'c',hpp:'c',cc:'c',java:'c',cs:'c',kt:'c',swift:'c',go:'c',rs:'c'};
+ if(m[x])return m[x];if(n!=='codigo')return'raw';const s=t.trim();
+ try{JSON.parse(s);return'json'}catch(e){}
+ if(/^<!doctype html|^<html/i.test(s))return'html';if(s[0]==='<')return'xml';
+ if(/#include|\bstd::|public class |\bfn main|^package /m.test(s))return'c';
+ if(/\b(const|let|function)\b|=>/.test(s))return'js';
+ if(/^[^{}\n]+\{[\s\S]*:[\s\S]*\}/.test(s))return'css';return'raw'}
+function guard(t,re,fn){const k=[];t=t.replace(re,(m,keep)=>keep?'\0'+(k.push(keep)-1)+'\0':' ');return fn(t).replace(/\0(\d+)\0/g,(m,i)=>k[i])}
+async function js(t){const o={mangle:$('mangle').checked,compress:{drop_console:$('nolog').checked},format:{comments:false}};
+ try{return(await Terser.minify(t,o)).code}catch(e){try{return(await Terser.minify(t,{...o,module:true})).code}catch(_){throw Error(e.message+(e.line?' en línea '+e.line:''))}}}
+async function minify(t,l){
+ if(l==='json'){JSON.parse(t);return t.replace(/("(?:\\.|[^"\\])*")|\s+/g,(m,s)=>s||'')}
+ if(l==='js')return js(t);
+ if(l==='css')return csso.minify(t).css;
+ if(l==='c')return guard(t,/(R"([^\s()\\]{0,16})\([\s\S]*?\)\2"|r#"[\s\S]*?"#|"""[\s\S]*?"""|@"(?:[^"]|"")*"|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|`[^`]*`)|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,x=>x.replace(/\r/g,'').replace(/^[ \t]+|[ \t]+$/gm,'').replace(/([^\\\n])\n{2,}/g,'$1\n').trim());
+ if(l==='xml'){if(new DOMParser().parseFromString(t,'application/xml').querySelector('parsererror'))throw Error('XML con errores de sintaxis');
+  return guard(t,/(<!\[CDATA\[[\s\S]*?\]\]>)|<!--[\s\S]*?-->/g,x=>x.replace(/>\s*\n\s*</g,'><').trim())}
+ if(l==='html'){const keep=[],re=/<!--[\s\S]*?-->|(<(pre|textarea|script|style)\b[^>]*>)([\s\S]*?)(<\/\2>)/gi;let out='',i=0,m;
+  while((m=re.exec(t))){out+=t.slice(i,m.index);i=re.lastIndex;if(!m[1])continue;let c=m[3];const tag=m[2].toLowerCase();
+   if(tag==='style')c=csso.minify(c).css;
+   if(tag==='script'&&c.trim()&&(!/type=/i.test(m[1])||/type=["'](text\/javascript|module)/i.test(m[1])))c=await js(c);
+   out+='\0'+(keep.push(m[1]+c+m[4])-1)+'\0'}
+  return(out+t.slice(i)).replace(/>\s*\n\s*</g,'> <').trim().replace(/\0(\d+)\0/g,(m,n)=>keep[n])}
+ return t}
+
+async function aes(pass,salt){const k=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:250000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+
+async function build(f){
+ const bin=utf(f.u)===null,sel=$('lang').value,l=bin?'raw':sel==='auto'?detect(f.name,utf(f.u)):sel,mode=$('mode').value,pw=$('pass').value;
+ if(mode==='min'&&(bin||pw))throw Error('Para binarios o cifrado elige GZIP, Deflate o Base64');
+ const min=l==='raw'?f.u:enc.encode(await minify(utf(f.u),l));
+ let u=pack[mode](min);
+ if(await hex(unpack[mode](u))!==await hex(min))throw Error('Falló la verificación');
+ const p={name:f.name,lang:l,platform:plat,encoding:mode,sha256:await hex(min)},size=u.length;
+ if(pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));u=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await aes(pw,salt),u));p.crypt={salt:b64(salt),iv:b64(iv)}}
+ p.data=mode==='min'?utf(u):b64(u);
+ return{p,orig:f.u.length,size,min}}
+
+$('run').onclick=async()=>{try{
+ const list=files.length?files:[{name:'codigo',u:enc.encode($('src').value)}];
+ if(!list[0].u.length)throw Error('Pega código o elige un archivo');
+ say('Procesando...');$('res').hidden=true;const done=[],bad=[];
+ for(const f of list){try{done.push(await build(f))}catch(e){bad.push(f.name+': '+e.message)}}
+ if(!done.length)throw Error(bad.join('. '));
+ results=done;const a=done.reduce((s,r)=>s+r.orig,0),z=done.reduce((s,r)=>s+r.size,0),d=Math.round((1-z/a)*100);
+ $('pct').textContent=(d>=0?'-':'+')+Math.abs(d)+' %';
+ $('sum').textContent=`${done.length} archivo(s): de ${a.toLocaleString('es-CO')} a ${z.toLocaleString('es-CO')} bytes (antes del texto Base64)`;
+ $('pick').replaceChildren(...done.map((r,i)=>new Option(r.p.name+' ('+r.p.lang+')',i)));
+ $('res').hidden=false;show();
+ hist=[...done.map(r=>({...r.p,date:new Date().toISOString()})),...hist].slice(0,10);saveHist();
+ say(bad.length?'Con errores: '+bad.join('. '):'Listo y verificado');$('res').scrollIntoView({behavior:'smooth'})
+}catch(e){say(e.message)}};
+const cur=()=>results[$('pick').value||0];
+function show(){const r=cur();$('out').value=r.p.data;
+ const v=Object.keys(pack).map(m=>[names[m],pack[m](r.min).length]),M=Math.max(r.orig,...v.map(x=>x[1]));
+ $('cmp').innerHTML=[['Original',r.orig],...v].map(([n,s])=>`<tr><td>${n}</td><td>${s.toLocaleString('es-CO')} B</td><td style="width:45%"><div class="meter" style="width:${s/M*100}%"></div></td></tr>`).join('');loader()}
+function loader(){const p=cur().p,m=p.encoding,t=$('target').value;let c;
+ if(p.crypt)c='// Contenido cifrado: restáuralo con la contraseña en la pestaña Restaurar.';
+ else if(m==='min')c='// Texto plano: úsalo directamente en tu proyecto.';
+ else if(t==='py')c='import base64, gzip, zlib\n\ndef restore(data):\n    b = base64.b64decode(data)\n    return '+{gz:'gzip.decompress(b)',df:'zlib.decompress(b, -15)',b64:'b'}[m];
+ else if(t==='web')c='async function restore(data) {\n  const b = Uint8Array.from(atob(data), c => c.charCodeAt(0));\n'+(m==='b64'?'  return b;':`  const s = new Blob([b]).stream().pipeThrough(new DecompressionStream('${m==='gz'?'gzip':'deflate-raw'}'));\n  return new Uint8Array(await new Response(s).arrayBuffer());`)+'\n}';
+ else if(p.platform==='Android')c='import android.util.Base64\nimport java.util.zip.*\n\nfun restore(data: String): ByteArray {\n    val b = Base64.decode(data, Base64.DEFAULT)\n    return '+{gz:'GZIPInputStream(b.inputStream()).readBytes()',df:'InflaterInputStream(b.inputStream(), Inflater(true)).readBytes()',b64:'b'}[m]+'\n}';
+ else c='import Foundation\n\nfunc restore(_ data: String) throws -> Data {\n    let b = Data(base64Encoded: data)!\n'+(m==='b64'?'    return b':'    let raw = '+(m==='gz'?'Data(b.dropFirst(10).dropLast(8))':'b')+'\n    return try (raw as NSData).decompressed(using: .zlib) as Data')+'\n}';
+ $('loader').value=c}
+$('pick').onchange=show;$('target').onchange=loader;
+
+async function useKey(j){const priv=await crypto.subtle.importKey('jwk',j,{name:'ECDSA',namedCurve:'P-256'},false,['sign']);
+ memKey=j;try{localStorage.setItem('prensaKey',JSON.stringify(j))}catch(e){}
+ key={priv,jwk:j,pub:{kty:'EC',crv:'P-256',x:j.x,y:j.y}};$('fp').textContent='Huella pública: '+await finger(key.pub);return key}
+async function getKey(){if(key)return key;let j=memKey;try{j=j||JSON.parse(localStorage.getItem('prensaKey'))}catch(e){}
+ if(!j){const k=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},true,['sign','verify']);j=await crypto.subtle.exportKey('jwk',k.privateKey)}return useKey(j)}
+const finger=async p=>(await hex(enc.encode(p.x+p.y))).slice(0,16).toUpperCase();
+const body=p=>enc.encode(JSON.stringify([p.name,p.lang,p.platform,p.encoding,p.data,p.sha256,p.signer,p.date,...(p.crypt?[p.crypt]:[])]));
+const alg={name:'ECDSA',hash:'SHA-256'};
+async function sign(r){const k=await getKey(),p={...r.p,signer:$('signer').value.trim(),date:new Date().toISOString(),publicKey:k.pub};p.signature=b64(new Uint8Array(await crypto.subtle.sign(alg,k.priv,body(p))));return JSON.stringify(p)}
+
+async function copy(t){try{await navigator.clipboard.writeText(t);say('Copiado')}catch(e){say('No se pudo copiar: selecciona el texto')}}
+async function save(filename,x){const data=new Blob([x]);try{
+ if(window.claude&&claude.use){const d=await claude.use('downloads');if(!d)throw Error('no disponible aquí');try{await d.save({filename,data})}catch(e){await d.save({filename:filename+'.txt',data})}}
+ else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click()}}catch(e){say('No se descargó: '+(e.message||e.code))}}
+const outName=p=>p.encoding==='min'?'min-'+p.name+(p.name.includes('.')?'':'.txt'):p.name+'.'+p.encoding+'.txt';
+$('cp').onclick=()=>copy($('out').value);$('cpl').onclick=()=>copy($('loader').value);
+$('dl').onclick=()=>save(outName(cur().p),cur().p.data);
+$('cpk').onclick=async()=>copy(await sign(cur()));
+$('zip').onclick=async()=>{const z={};for(const[i,r]of results.entries())z[i+1+'-'+r.p.name+'.firmado.json']=enc.encode(await sign(r));save('paquetes.zip',fflate.zipSync(z))};
+
+async function load(l){if(!l.length)return;files=await Promise.all([...l].map(async f=>({name:f.name,u:new Uint8Array(await f.arrayBuffer())})));
+ $('dt').textContent=files.map(f=>f.name).join(', ');$('src').value=files.length===1?utf(files[0].u)??'':'';$('count').textContent=files.length+' archivo(s) listos'}
+$('file').onchange=e=>load(e.target.files);
+const dr=$('drop');dr.ondragover=e=>{e.preventDefault();dr.classList.add('over')};dr.ondragleave=()=>dr.classList.remove('over');dr.ondrop=e=>{e.preventDefault();dr.classList.remove('over');load(e.dataTransfer.files)};
+$('src').oninput=()=>{files=[];$('file').value='';$('dt').textContent='Arrastra o toca para elegir uno o varios archivos';const v=$('src').value;$('count').textContent=v?`${v.length} caracteres, ${v.split('\n').length} líneas`:''};
+$('src').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))$('run').click()};
+all('.plat').forEach(b=>b.onclick=()=>{plat=b.dataset.p;all('.plat').forEach(x=>x.setAttribute('aria-pressed',x===b));$('res').hidden=true});
+function tab(id){all('.tab').forEach(t=>t.hidden=t.id!==id);all('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===id))}
+all('[data-tab]').forEach(b=>b.onclick=()=>tab(b.dataset.tab));
+
+function saveHist(){try{localStorage.setItem('prensaHist',JSON.stringify(hist))}catch(e){}
+ $('hist').replaceChildren(...hist.map(p=>{const tr=document.createElement('tr');for(const v of[p.name,names[p.encoding]+(p.crypt?' cifrado':''),p.platform,new Date(p.date).toLocaleString('es-CO')])tr.insertCell().textContent=v;
+  const b=document.createElement('button');b.textContent='Abrir';b.onclick=()=>{$('in2').value=JSON.stringify(p);tab('t2')};tr.insertCell().append(b);return tr}))}
+$('clr').onclick=()=>{hist=[];saveHist()};
+
+$('pf').onchange=async e=>{if(e.target.files[0])$('in2').value=await e.target.files[0].text()};
+$('open').onclick=async()=>{$('back').hidden=true;try{
+ const s=$('in2').value.trim();if(!s)throw Error('Pega un paquete o un Base64');let p,note='Base64 sin firma';
+ if(s[0]==='{'){p=JSON.parse(s);note='Resultado sin firma';
+  if(p.signature){const k=await crypto.subtle.importKey('jwk',p.publicKey,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+   if(!await crypto.subtle.verify(alg,k,unb64(p.signature),body(p)))throw Error('FIRMA INVÁLIDA: el paquete fue alterado');
+   note='Firma íntegra de '+(p.signer||'autor sin nombre')+'. Huella '+await finger(p.publicKey)+' (compárala con la del autor)'}}
+ let u;
+ if(p&&p.encoding==='min')u=enc.encode(p.data);else{u=unb64(p?p.data:s);
+  if(p&&p.crypt){try{u=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(p.crypt.iv)},await aes($('pass2').value,unb64(p.crypt.salt)),u))}catch(e){throw Error('Contraseña incorrecta')}}
+  if(p)u=unpack[p.encoding](u);else if(u[0]===31&&u[1]===139)u=fflate.gunzipSync(u)}
+ if(p&&await hex(u)!==p.sha256)throw Error('El contenido no coincide con su huella');
+ restored={u,name:p?p.name:'restaurado'};$('info').textContent=note;$('out2').value=utf(u)??'Archivo binario de '+u.length+' bytes';$('back').hidden=false
+}catch(e){say(e.message)}};
+$('cp2').onclick=()=>copy($('out2').value);$('dl2').onclick=()=>save(restored.name,restored.u);
+saveHist();getKey().catch(()=>$('fp').textContent='Este navegador no permite firmar');
+</script></body></html>
