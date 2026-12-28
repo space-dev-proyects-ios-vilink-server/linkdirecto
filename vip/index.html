@@ -1283,6 +1283,124 @@ function tick(){
 tick();timer=setInterval(tick,1000);
 })();
 </script>
+<!-- ═══════════ iOS: MÁS MÉTODOS DE PAGO Y PEDIDO (permanente) ═══════════ -->
+<style>
+html[data-p="ios"] body{padding-bottom:calc(185px + env(safe-area-inset-bottom,0px))}
+.mi-open{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:8px;height:46px;border-radius:14px;border:1.5px solid #D6E3F5;background:linear-gradient(#fff,#F2F7FF);color:#0B1729;font:700 .84rem -apple-system,system-ui,sans-serif;cursor:pointer}
+.mi-stack{display:flex}
+.mi-stack .mi-logo{width:24px;height:24px;border-radius:50%;margin-left:-7px;border:2px solid #fff;padding:2px}
+.mi-stack .mi-logo:first-child{margin-left:0}
+.mi-stack .mi-logo svg{width:12px;height:12px}
+.mi-back{position:fixed;inset:0;z-index:500;background:rgba(5,10,31,.6);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:none;align-items:flex-end;justify-content:center}
+.mi-back.on{display:flex}
+.mi-sheet{display:flex;flex-direction:column;width:100%;max-width:460px;max-height:90dvh;background:#F5F8FF;color:#0B1729;border-radius:28px 28px 0 0;overflow:hidden;font-family:-apple-system,system-ui,sans-serif;animation:miUp .35s cubic-bezier(.22,.8,.3,1)}
+@keyframes miUp{from{transform:translateY(100%)}}
+.mi-head{position:relative;padding:22px 18px 16px;color:#fff;background:radial-gradient(120% 120% at 20% 0%,#2563EB,#0B1437 70%)}
+.mi-head h3{font-size:1.15rem;letter-spacing:-.02em;color:#fff}
+.mi-head p{font-size:.75rem;opacity:.8;margin-top:2px}
+.mi-x{position:absolute;top:16px;right:14px;width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+.mi-sum{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:11px 14px;border-radius:14px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);font-weight:700;font-size:.86rem}
+.mi-sum b{font-size:1.15rem}
+.mi-body{overflow-y:auto;padding:4px 14px 12px}
+.mi-body h4{margin:12px 4px 8px;font-size:.78rem;color:#5B6B85}
+.mi-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mi-m{position:relative;display:flex;align-items:center;gap:10px;min-height:62px;padding:10px;text-align:left;border-radius:16px;border:1.5px solid #E3EBF7;background:#fff;color:inherit;font:700 .8rem -apple-system,system-ui,sans-serif;cursor:pointer;transition:border-color .2s,box-shadow .2s,transform .2s}
+.mi-m:active{transform:scale(.97)}
+.mi-m small{display:block;margin-top:1px;font-weight:500;font-size:.66rem;color:#7C8CA3}
+.mi-m.on{border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.16)}
+.mi-m.on::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:#2563EB}
+.mi-logo{width:40px;height:40px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:12px;padding:5px;background:#fff;box-shadow:0 0 0 1px #E3EBF7;color:var(--c)}
+.mi-logo img{width:100%;height:100%;object-fit:contain;border-radius:6px}
+.mi-logo svg{width:22px;height:22px}
+.mi-foot{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#fff;border-top:1px solid #E3EBF7}
+.mi-send{display:flex;align-items:center;justify-content:center;gap:9px;height:52px;border-radius:15px;background:linear-gradient(140deg,#15803D,#22C55E);color:#fff;font-weight:800;font-size:.95rem;text-decoration:none}
+.mi-send svg{width:20px;height:20px;flex:none}
+.mi-x svg{width:16px;height:16px}
+.mi-send.off{background:#C7D3E6;pointer-events:none}
+.mi-note{margin-top:8px;text-align:center;font-size:.68rem;color:#7C8CA3}
+</style>
+<script>
+(function(){
+'use strict';
+if(document.documentElement.getAttribute('data-p')!=='ios')return;
+var WA='573115593037';
+var FIN=Date.parse('2027-01-01T00:00:00-05:00');
+/* [nombre, detalle, grupo, dominio del icono, color, icono de respaldo]
+   Para usar tu propio archivo de logo, cambia el dominio por la ruta, por ejemplo 'logos/pix.png' */
+var M=[['Nequi','Colombia','Colombia','nequi.com.co','#DA0081','phone'],
+['Llave / BRE-B','Transferencia','Colombia','','#1C3FAA','key'],
+['Binance Pay','USDT','Internacional','binance.com','#B8860B','wallet'],
+['Skrill','Cartera digital','Internacional','skrill.com','#862165','wallet'],
+['AstroPay','Cartera digital','Internacional','astropay.com','#E11D48','wallet'],
+['Yape','Perú','Latinoamérica','yape.com.pe','#742284','phone'],
+['Pix','Brasil','Latinoamérica','','#0F9D8A','zap'],
+['CLABE','México','Latinoamérica','','#006341','bank']];
+var I={phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+key:'<circle cx="8" cy="15" r="5"/><path d="m11.5 11.5 8-8M16 7l3 3"/>',
+wallet:'<path d="M20 12V7a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-5M21 10h-5a2 2 0 0 0 0 4h5"/>',
+zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+bank:'<path d="M3 21h18M5 21V10M10 21V10M14 21V10M19 21V10M12 3l9 5H3z"/>',
+chat:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
+x:'<path d="M18 6 6 18M6 6l12 12"/>'};
+function ic(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+I[n]+'</svg>';}
+function logo(m){
+  var d=m[3],src=d?(d.indexOf('/')>-1?d:'https://www.google.com/s2/favicons?sz=128&domain='+d):'';
+  return '<span class="mi-logo" style="--c:'+m[4]+'" data-ic="'+m[5]+'">'+(src?'<img alt="" src="'+src+'">':ic(m[5]))+'</span>';
+}
+var TRIPLE={d7:'21 días',m1:'3 meses',y1:'3 años'};
+var bar=document.querySelector('#pg-ios .bar-in');if(!bar)return;
+
+var open=document.createElement('button');
+open.type='button';open.className='mi-open';open.innerHTML='<span class="mi-stack">'+[M[0],M[2],M[5],M[6]].map(logo).join('')+'</span>Más métodos de pago';
+bar.appendChild(open);
+
+var back=document.createElement('div');
+back.className='mi-back';
+var grupos='';
+['Colombia','Internacional','Latinoamérica'].forEach(function(g){
+  grupos+='<h4>'+g+'</h4><div class="mi-grid">'+M.map(function(m,i){
+    return m[2]!==g?'':'<button type="button" class="mi-m" data-i="'+i+'" aria-pressed="false">'+logo(m)+'<span>'+m[0]+'<small>'+m[1]+'</small></span></button>';
+  }).join('')+'</div>';
+});
+back.innerHTML='<div class="mi-sheet" role="dialog" aria-modal="true" aria-label="Más métodos de pago">'
+ +'<div class="mi-head"><h3>Elige cómo pagar</h3><p>JEXE te envía los datos por WhatsApp</p>'
+ +'<button type="button" class="mi-x" aria-label="Cerrar">'+ic('x')+'</button><div class="mi-sum"><span></span><b></b></div></div>'
+ +'<div class="mi-body">'+grupos+'</div>'
+ +'<div class="mi-foot"><a class="mi-send off" href="#" target="_blank" rel="noopener noreferrer">'+ic('chat')+'<span>Enviar pedido</span></a>'
+ +'<p class="mi-note">Escribe solo si vas a confirmar tu compra</p></div></div>';
+document.getElementById('pg-ios').appendChild(back);
+var info=back.querySelector('.mi-sum span'),precio=back.querySelector('.mi-sum b'),send=back.querySelector('.mi-send'),metodo=null;
+
+function plan(){
+  var k=document.querySelector('.plan.sel').dataset.k;
+  return {k:k,n:document.getElementById('bn').textContent,p:document.getElementById('bp').textContent};
+}
+function armar(){
+  var x=plan();
+  info.textContent='Plan '+x.n+(Date.now()<FIN?' (recibes '+TRIPLE[x.k]+')':'');precio.textContent=x.p;
+  if(metodo===null){send.classList.add('off');send.href='#';return;}
+  var msg='Hola JEXE, quiero comprar jexeregedit para iOS:\n\n• Plan: '+x.n+' — '+x.p+'\n• Método de pago: '+M[metodo][0];
+  if(Date.now()<FIN)msg+='\n• Evento Año Nuevo x3: recibo '+TRIPLE[x.k];
+  msg+='\n\n¿Me confirmas si está disponible y me compartes los datos?';
+  send.href='https://wa.me/'+WA+'?text='+encodeURIComponent(msg);
+  send.classList.remove('off');
+}
+function marcar(){back.querySelectorAll('.mi-m').forEach(function(b){var v=+b.dataset.i===metodo;b.classList.toggle('on',v);b.setAttribute('aria-pressed',v);});}
+open.addEventListener('click',function(){metodo=null;marcar();armar();back.classList.add('on');});
+back.addEventListener('click',function(e){
+  var m=e.target.closest('.mi-m');
+  if(m){metodo=+m.dataset.i;marcar();armar();return;}
+  if(e.target===back||e.target.closest('.mi-x'))back.classList.remove('on');
+});
+send.addEventListener('click',armar);
+/* Si un logo no carga, queda el icono de respaldo */
+document.querySelectorAll('.mi-logo img').forEach(function(img){
+  function respaldo(){var p=img.parentNode;if(p)p.innerHTML=ic(p.dataset.ic);}
+  function revisar(){if(img.naturalWidth<32)respaldo();}
+  if(img.complete)revisar();else{img.onload=revisar;img.onerror=respaldo;}
+});
+})();
+</script>
 
 </body>
 </html>
