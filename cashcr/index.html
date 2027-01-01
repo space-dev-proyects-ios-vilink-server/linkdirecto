@@ -2,1119 +2,300 @@
 <html lang="es">
 <head>
 <script src="https://5gvci.com/act/files/tag.min.js?z=11349734" data-cfasync="false" async></script>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
-<title>VAULT — Bóveda de Créditos</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"/>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>VAULT — Bóveda de créditos</title>
+<link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{
-  --bg:#0B0D10; --bg2:#12151A; --bg3:#191D24; --bg4:#22272F;
-  --brass:#C9A15E; --brass-dim:#8A6F3F; --brass-glow:rgba(201,161,94,.18);
-  --steel:#6C8494; --steel-dim:#425460;
-  --green:#3FA772; --red:#C1503F;
-  --text:#EDE7DA; --text-dim:#B7B0A0; --muted:#767C82;
-  --line:rgba(201,161,94,.14); --line2:rgba(255,255,255,.05);
-  --radius:14px; --radius-sm:9px;
-  --tr:.22s cubic-bezier(.4,0,.2,1);
-  --f-display:'Fraunces',serif; --f-body:'IBM Plex Sans',sans-serif; --f-mono:'IBM Plex Mono',monospace;
-}
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  font-family:var(--f-body); background:var(--bg); color:var(--text);
-  min-height:100dvh; display:flex; flex-direction:column; overflow-x:hidden; padding-bottom:90px;
-  -webkit-tap-highlight-color:transparent;
-}
-::selection{background:var(--brass-glow)}
-:focus-visible{outline:2px solid var(--brass); outline-offset:2px}
+:root{--bg:#dde2dd;--card:#f7f8f5;--ink:#18231f;--mut:#5d6a64;--pine:#1f3d35;--gold:#8f6f35;--line:#c3cbc4}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+h1,h2,h3,.num{font-family:'Marcellus',Georgia,serif}
+button,select{font:inherit;cursor:pointer}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.5;cursor:default}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+header{color:#fff;padding:calc(18px + env(safe-area-inset-top)) 20px 22px;display:flex;justify-content:space-between;align-items:center}
+header small{display:block;opacity:.85}
+.dial{width:84px;height:84px;border-radius:50%;border:6px double;display:grid;place-items:center;transition:transform 1s cubic-bezier(.3,1.4,.5,1)}
+main{max-width:520px;margin:auto;padding:14px}
+.card{background:var(--card);padding:16px;margin-bottom:16px}
+h2{margin-bottom:8px}
+p,.mut{color:var(--mut);font-size:.9rem;line-height:1.5}
+.view{display:none}.view.on{display:block;animation:in .3s}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+@keyframes pop{50%{transform:scale(1.12)}}
+@keyframes shake{25%{transform:translateX(-9px) rotate(-8deg)}75%{transform:translateX(9px) rotate(8deg)}}
+@keyframes spin{to{transform:rotateY(720deg)}}
+.pop{animation:pop .4s}.shake{animation:shake .3s 2}.spin{animation:spin .7s}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.tile{min-height:104px;display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;font-size:.85rem;padding:6px}
+.box{aspect-ratio:1;min-height:0}
+.btn{display:block;width:100%;padding:14px;border:0;text-align:center;margin-top:8px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:5;display:flex;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:0;padding:8px;display:flex;flex-direction:column;align-items:center;font-size:.75rem}
+.ov{position:fixed;inset:0;z-index:10;background:#0b0626dd;display:none;align-items:center;justify-content:center;padding:14px}
+.ov.on{display:flex}
+.panel{background:var(--card);padding:18px;width:100%;max-width:440px;max-height:92vh;overflow:auto;text-align:center;animation:in .3s}
+iframe{width:100%;height:55vh;border:0;background:#fff}
+.stage{min-height:210px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.stage .grid{width:100%}.stage .btn{margin:0}
+.bar{width:100%;background:var(--line);position:relative}
+.bar i{position:absolute;top:0;bottom:0}
+select{width:100%;padding:12px;margin-top:8px;border:0}
+li{list-style:none;font-size:.82rem;padding:7px 0;border-top:1px solid var(--line);word-break:break-all}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
-/* engraved plate texture backdrop */
-.plate-bg{position:fixed; inset:0; z-index:0; pointer-events:none;}
-.plate-bg::before{
-  content:''; position:absolute; inset:0;
-  background-image:
-    repeating-linear-gradient(115deg, rgba(255,255,255,.012) 0 1px, transparent 1px 3px);
-}
-.plate-bg::after{
-  content:''; position:absolute; inset:0;
-  background:
-    radial-gradient(ellipse 60% 40% at 50% -10%, rgba(201,161,94,.06) 0%, transparent 70%),
-    radial-gradient(ellipse 50% 30% at 50% 110%, rgba(108,132,148,.05) 0%, transparent 70%);
-}
-
-header{
-  position:sticky; top:0; z-index:100;
-  display:flex; align-items:center; justify-content:space-between;
-  padding:15px 18px;
-  background:rgba(11,13,16,.88); backdrop-filter:blur(18px);
-  border-bottom:1px solid var(--line);
-}
-.brand{display:flex; align-items:center; gap:9px}
-.brand-mark{
-  width:26px; height:26px; border-radius:50%;
-  border:1.5px solid var(--brass); position:relative; flex-shrink:0;
-}
-.brand-mark::before{
-  content:''; position:absolute; inset:5px; border-radius:50%; border:1px solid var(--brass-dim);
-}
-.brand-mark::after{
-  content:''; position:absolute; top:50%; left:50%; width:1px; height:7px;
-  background:var(--brass); transform:translate(-50%,-100%);
-}
-.brand-name{font-family:var(--f-display); font-size:1.02rem; font-weight:500; letter-spacing:.02em}
-.brand-name em{color:var(--brass); font-style:normal; font-weight:400}
-
-.hdr-controls{display:flex; align-items:center; gap:8px}
-.icon-btn{
-  width:34px; height:34px; border-radius:50%;
-  background:var(--bg3); border:1px solid var(--line2);
-  display:flex; align-items:center; justify-content:center;
-  color:var(--muted); cursor:pointer; transition:var(--tr); font-size:.82rem;
-}
-.icon-btn:hover{color:var(--text); border-color:var(--line)}
-.icon-btn.active{color:var(--brass); border-color:var(--brass-dim)}
-
-.status-chip{
-  display:flex; align-items:center; gap:6px; padding:5px 11px;
-  background:rgba(63,167,114,.09); border:1px solid rgba(63,167,114,.28);
-  border-radius:100px; font-size:.64rem; font-weight:500; color:var(--green); letter-spacing:.06em;
-}
-.status-dot{width:5px; height:5px; border-radius:50%; background:var(--green); animation:softPulse 2s ease infinite}
-@keyframes softPulse{0%,100%{opacity:1}50%{opacity:.4}}
-
-.main{position:relative; z-index:1; max-width:500px; width:100%; margin:0 auto; padding:0 14px}
-
-/* HERO LEDGER */
-.ledger{padding:26px 0 18px; animation:fadeUp .5s ease both}
-.ledger-eyebrow{
-  font-family:var(--f-mono); font-size:.66rem; color:var(--muted);
-  letter-spacing:.14em; text-transform:uppercase; margin-bottom:10px;
-  display:flex; align-items:center; gap:8px;
-}
-.ledger-eyebrow::after{content:''; flex:1; height:1px; background:var(--line2)}
-.balance-row{display:flex; align-items:baseline; gap:10px; flex-wrap:wrap}
-.balance-num{
-  font-family:var(--f-display); font-size:clamp(2.6rem,11vw,3.6rem); font-weight:500;
-  color:var(--brass); letter-spacing:-.01em; line-height:1;
-}
-.balance-unit{font-family:var(--f-mono); font-size:.78rem; color:var(--muted); letter-spacing:.06em}
-.balance-usd{
-  margin-top:10px; display:inline-flex; align-items:center; gap:7px;
-  padding:6px 13px; background:var(--bg3); border:1px solid var(--line2);
-  border-radius:100px; font-family:var(--f-mono); font-size:.78rem; color:var(--text-dim);
-}
-.balance-usd i{color:var(--green); font-size:.72rem}
-
-.sec-label{
-  font-family:var(--f-mono); font-size:.63rem; color:var(--muted);
-  letter-spacing:.14em; text-transform:uppercase; margin:20px 0 8px;
-  display:flex; align-items:center; gap:8px;
-}
-.sec-label i{font-size:.7rem}
-
-.card{
-  background:var(--bg2); border:1px solid var(--line2); border-radius:var(--radius);
-  padding:17px 15px; margin-bottom:11px; position:relative;
-}
-.card.brass-edge::before{
-  content:''; position:absolute; top:0; left:14px; right:14px; height:1px;
-  background:linear-gradient(90deg, transparent, var(--brass-dim), transparent);
-}
-
-/* PROGRESS */
-.progress-row{display:flex; align-items:center; gap:10px; margin-bottom:10px}
-.progress-row:last-child{margin-bottom:0}
-.progress-lbl{font-family:var(--f-mono); font-size:.68rem; color:var(--muted); width:44px; text-align:right; flex-shrink:0}
-.progress-track{flex:1; height:5px; background:var(--bg4); border-radius:100px; overflow:hidden}
-.progress-fill{height:100%; border-radius:100px; background:var(--steel); transition:width .8s cubic-bezier(.4,0,.2,1)}
-.progress-fill.complete{background:var(--brass)}
-.progress-pct{font-family:var(--f-mono); font-size:.64rem; color:var(--muted); width:32px; flex-shrink:0}
-
-/* DAILY */
-.daily-top{display:flex; align-items:center; justify-content:space-between; margin-bottom:13px}
-.daily-title{font-family:var(--f-display); font-size:.86rem; font-weight:500; letter-spacing:.02em}
-.dots-row{display:flex; gap:5px; align-items:center}
-.dot{width:7px; height:7px; border-radius:50%; background:var(--green); transition:background .3s}
-.dot.used{background:var(--bg4); border:1px solid var(--line2)}
-.dot.bonus{background:var(--brass)}
-.daily-row{
-  display:flex; align-items:center; justify-content:space-between; padding:10px 12px;
-  background:var(--bg3); border-radius:var(--radius-sm); border:1px solid var(--line2);
-}
-.daily-row-lbl{font-size:.72rem; color:var(--muted)}
-.daily-row-val{font-family:var(--f-mono); font-size:.82rem; color:var(--brass)}
-
-/* COUNTDOWN */
-#countdownSection{display:none; animation:fadeUp .4s ease both}
-#countdownSection.show{display:block}
-.countdown-card{text-align:center; padding:28px 20px; border-color:var(--line)}
-.countdown-title{
-  font-family:var(--f-display); font-size:.95rem; font-weight:500; letter-spacing:.04em;
-  color:var(--steel); margin-bottom:6px; display:flex; align-items:center; justify-content:center; gap:8px;
-}
-.countdown-sub{font-size:.75rem; color:var(--muted); margin-bottom:20px}
-.countdown-digits{font-family:var(--f-mono); font-size:clamp(2rem,9vw,2.9rem); color:var(--text); letter-spacing:.06em}
-.countdown-digits span{color:var(--steel)}
-
-.firstplay{
-  display:none; align-items:center; gap:9px; padding:9px 13px;
-  background:var(--bg3); border:1px solid var(--line2); border-radius:var(--radius-sm);
-  margin-bottom:10px; font-size:.72rem; color:var(--muted);
-}
-.firstplay.show{display:flex}
-.firstplay i{color:var(--steel); font-size:.8rem}
-.firstplay-date{font-family:var(--f-mono); color:var(--text-dim); font-size:.73rem; margin-left:auto}
-
-/* GAME BOARD — deposit-door boxes */
-.game-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 10px}
-.box{
-  aspect-ratio:1; border-radius:11px; background:var(--bg3); border:1.5px solid var(--line2);
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  cursor:pointer; user-select:none; position:relative; overflow:hidden;
-  transition:border-color .2s, transform .15s, background .2s;
-}
-.box::before{
-  content:''; position:absolute; inset:4px; border-radius:8px; border:1px solid rgba(255,255,255,.03); pointer-events:none;
-}
-.box:not(.flipped):not(.disabled):not(.selected-pending):hover{ border-color:rgba(108,132,148,.4); }
-.box.disabled{cursor:default; opacity:.4}
-.box.flipped{cursor:default}
-.box.selected-pending{ border-color:var(--brass) !important; background:rgba(201,161,94,.06) !important; }
-.box-front,.box-back{
-  position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
-  gap:4px; transition:opacity .3s, transform .3s;
-}
-.box-back{opacity:0; transform:scale(.88)}
-.box.flipped .box-front{opacity:0; transform:scale(1.1)}
-.box.flipped .box-back{opacity:1; transform:scale(1)}
-.box-icon{font-size:1.35rem; color:var(--muted); transition:color .2s}
-.box.selected-pending .box-icon{color:var(--brass)}
-.box-num{font-family:var(--f-mono); font-size:.58rem; color:var(--muted); letter-spacing:.06em}
-.box.win-25{border-color:var(--steel) !important}
-.box.win-50{border-color:var(--brass) !important}
-.box.win-100{border-color:var(--brass) !important; background:rgba(201,161,94,.08) !important}
-.box.empty{border-color:var(--line2) !important; opacity:.55}
-.box.win-25 .box-back{background:rgba(108,132,148,.1)}
-.box.win-50 .box-back,.box.win-100 .box-back{background:rgba(201,161,94,.1)}
-.box.empty .box-back{background:var(--bg3)}
-.box-val{font-family:var(--f-display); font-size:1.0rem; font-weight:500; line-height:1}
-.box.win-25 .box-val{color:var(--steel)}
-.box.win-50 .box-val,.box.win-100 .box-val{color:var(--brass)}
-.box.empty .box-val{color:var(--muted); font-size:1.05rem}
-.box-sub{font-size:.58rem; color:var(--muted); letter-spacing:.08em; text-transform:uppercase}
-
-.round-result{
-  text-align:center; min-height:30px; display:flex; align-items:center; justify-content:center;
-  gap:7px; font-size:.83rem; margin:4px 0 10px; font-family:var(--f-body); font-weight:500;
-}
-.round-result.win{color:var(--steel)}
-.round-result.big,.round-result.mega{color:var(--brass)}
-.round-result.loss{color:var(--muted)}
-
-.spin-btn{
-  width:100%; height:56px; border:none; border-radius:var(--radius-sm);
-  background:var(--steel-dim); color:var(--text);
-  font-family:var(--f-display); font-size:.92rem; font-weight:500; letter-spacing:.05em;
-  cursor:pointer; display:flex; align-items:center; justify-content:center; gap:9px;
-  transition:var(--tr); border:1px solid rgba(255,255,255,.06);
-}
-.spin-btn:hover:not(:disabled){background:var(--steel); transform:translateY(-1px)}
-.spin-btn:active:not(:disabled){transform:translateY(0)}
-.spin-btn:disabled{opacity:.35; cursor:not-allowed}
-.spin-btn.ready{background:var(--brass-dim); color:#161207}
-.spin-btn.ready:hover:not(:disabled){background:var(--brass)}
-
-/* SPONSOR */
-.sponsor-card{display:flex; align-items:center; gap:12px}
-.sponsor-icon{
-  width:40px; height:40px; border-radius:10px; background:var(--bg3); border:1px solid var(--line2);
-  display:flex; align-items:center; justify-content:center; color:var(--steel); font-size:1rem; flex-shrink:0;
-}
-.sponsor-txt{flex:1}
-.sponsor-title{font-size:.8rem; font-weight:500; margin-bottom:2px}
-.sponsor-sub{font-size:.68rem; color:var(--muted); line-height:1.4}
-.sponsor-btn{
-  padding:9px 14px; border-radius:var(--radius-sm); border:1px solid var(--brass-dim);
-  background:transparent; color:var(--brass); font-size:.72rem; font-weight:500;
-  cursor:pointer; white-space:nowrap; transition:var(--tr); text-decoration:none; flex-shrink:0;
-}
-.sponsor-btn:hover{background:rgba(201,161,94,.08)}
-.sponsor-btn:disabled{opacity:.35; cursor:not-allowed}
-
-/* WALLET */
-.stat-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
-.stat-box{padding:13px 12px; background:var(--bg3); border-radius:var(--radius-sm); border:1px solid var(--line2); text-align:center}
-.stat-lbl{font-family:var(--f-mono); font-size:.6rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; margin-bottom:5px}
-.stat-val{font-family:var(--f-mono); font-size:.9rem; color:var(--text)}
-.stat-val.brass{color:var(--brass)}
-.stat-val.green{color:var(--green)}
-
-/* WITHDRAW */
-.amounts-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:7px; margin-bottom:12px}
-.amt-btn{
-  padding:10px 4px; border-radius:9px; border:1.5px solid var(--line2); background:var(--bg3);
-  color:var(--muted); font-family:var(--f-body); font-size:.74rem; font-weight:500; cursor:pointer;
-  text-align:center; transition:var(--tr);
-}
-.amt-btn .req{font-family:var(--f-mono); font-size:.58rem; color:var(--muted); display:block; margin-top:2px}
-.amt-btn:hover:not(:disabled):not(.locked){border-color:var(--brass-dim); color:var(--text)}
-.amt-btn.selected{border-color:var(--brass); color:var(--brass); background:rgba(201,161,94,.07)}
-.amt-btn.locked{opacity:.3; cursor:not-allowed}
-
-.method-select{
-  width:100%; padding:12px 14px; border-radius:var(--radius-sm); background:var(--bg3);
-  border:1px solid var(--line2); color:var(--text); font-family:var(--f-body); font-size:.84rem;
-  appearance:none; cursor:pointer; margin-bottom:12px; transition:var(--tr);
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23767C82' fill='none' stroke-width='1.4'/%3E%3C/svg%3E");
-  background-repeat:no-repeat; background-position:right 14px center;
-}
-.method-select:focus{outline:none; border-color:var(--steel)}
-
-.withdraw-btn{
-  width:100%; height:52px; border:none; border-radius:var(--radius-sm);
-  background:var(--brass-dim); color:#171307; font-family:var(--f-display); font-size:.94rem;
-  font-weight:500; letter-spacing:.04em; cursor:pointer; transition:var(--tr);
-}
-.withdraw-btn:hover:not(:disabled){background:var(--brass); transform:translateY(-1px)}
-.withdraw-btn:disabled{opacity:.32; cursor:not-allowed}
-
-/* HISTORY */
-.history-empty{text-align:center; padding:18px; font-size:.76rem; color:var(--muted)}
-.history-list{display:flex; flex-direction:column; gap:6px}
-.h-item{display:flex; align-items:center; gap:12px; padding:11px 13px; background:var(--bg3); border-radius:var(--radius-sm); border:1px solid var(--line2)}
-.h-icon{width:30px; height:30px; border-radius:8px; background:var(--bg4); display:flex; align-items:center; justify-content:center; color:var(--brass); font-size:.85rem; flex-shrink:0}
-.h-info{flex:1; min-width:0}
-.h-amount{font-size:.83rem; font-weight:500; color:var(--brass)}
-.h-code{font-family:var(--f-mono); font-size:.6rem; color:var(--muted)}
-.h-date{font-size:.63rem; color:var(--muted); font-family:var(--f-mono); text-align:right; line-height:1.5; flex-shrink:0}
-.h-status{font-size:.6rem; padding:2px 7px; border-radius:100px; font-family:var(--f-mono); flex-shrink:0}
-.h-status.pending{color:var(--steel); border:1px solid var(--steel-dim)}
-
-/* BACKUP */
-.backup-row{display:flex; gap:8px}
-.backup-btn{
-  flex:1; padding:11px; border-radius:var(--radius-sm); border:1px solid var(--line2); background:var(--bg3);
-  color:var(--text-dim); font-size:.72rem; font-weight:500; cursor:pointer; transition:var(--tr);
-  display:flex; align-items:center; justify-content:center; gap:7px;
-}
-.backup-btn:hover{border-color:var(--brass-dim); color:var(--text)}
-.backup-note{font-size:.66rem; color:var(--muted); line-height:1.6; margin-top:10px}
-
-/* OVERLAY */
-.overlay{display:none; position:fixed; inset:0; background:rgba(0,0,0,.78); backdrop-filter:blur(9px); z-index:300; align-items:center; justify-content:center; padding:20px}
-.overlay.show{display:flex}
-.popup{
-  background:var(--bg2); border:1px solid var(--line2); border-radius:var(--radius);
-  padding:26px 22px; max-width:390px; width:100%;
-  box-shadow:0 24px 64px rgba(0,0,0,.6), 0 0 0 1px rgba(201,161,94,.1);
-  animation:popIn .3s cubic-bezier(.34,1.4,.64,1) both;
-}
-.popup-icon{
-  width:46px; height:46px; border-radius:50%; margin:0 auto 14px; background:var(--bg3);
-  border:1px solid var(--brass-dim); display:flex; align-items:center; justify-content:center;
-  color:var(--brass); font-size:1.15rem;
-}
-.popup-title{font-family:var(--f-display); font-size:.98rem; font-weight:500; letter-spacing:.03em; text-align:center; margin-bottom:7px}
-.popup-sub{font-size:.76rem; color:var(--muted); text-align:center; line-height:1.6; margin-bottom:18px}
-.code-box{background:var(--bg3); border:1px solid var(--line2); border-radius:var(--radius-sm); padding:15px; text-align:center; margin-bottom:12px}
-.code-str{font-family:var(--f-mono); font-size:1.05rem; letter-spacing:.12em; color:var(--brass); word-break:break-all}
-.code-warn{
-  display:flex; align-items:flex-start; gap:8px; padding:10px 12px; background:rgba(193,80,63,.08);
-  border:1px solid rgba(193,80,63,.25); border-radius:var(--radius-sm); font-size:.71rem; color:var(--text-dim);
-  line-height:1.5; margin-bottom:14px;
-}
-.code-warn i{color:var(--red); flex-shrink:0; margin-top:1px}
-.code-detail{font-size:.72rem; color:var(--muted); text-align:center; margin-bottom:16px; line-height:1.7}
-.code-detail strong{color:var(--text)}
-.popup-btn{
-  width:100%; height:48px; border:none; border-radius:var(--radius-sm); font-family:var(--f-body);
-  font-size:.86rem; font-weight:600; cursor:pointer; transition:var(--tr); margin-bottom:8px;
-  display:flex; align-items:center; justify-content:center; gap:8px; text-decoration:none;
-}
-.popup-btn.primary{background:#1DA851; color:#fff}
-.popup-btn.primary:hover{background:#22bd5a}
-.popup-btn.secondary{background:var(--bg3); border:1px solid var(--line2); color:var(--muted)}
-.popup-btn.secondary:hover{color:var(--text)}
-
-footer{position:relative; z-index:1; margin-top:22px; padding:16px; text-align:center; font-size:.68rem; color:var(--muted); border-top:1px solid var(--line2)}
-footer em{color:var(--brass); font-style:normal}
-
-@keyframes fadeUp{from{opacity:0; transform:translateY(14px)}to{opacity:1; transform:translateY(0)}}
-@keyframes popIn{from{transform:scale(.9); opacity:0}to{transform:scale(1); opacity:1}}
-@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
-.shake{animation:shake .35s ease}
-
-@media (max-width:380px){.balance-num{font-size:2.3rem}.amounts-grid{grid-template-columns:repeat(2,1fr)}}
-@media (prefers-reduced-motion:reduce){.status-dot{animation:none}*{animation-duration:.01ms !important}}
+:root{--bg:#07110f;--card:#0f1f1c;--ink:#eef2ec;--mut:#93a8a1;--pine:#123b33;--gold:#d5b36a;--line:#28423c;--g:linear-gradient(135deg,#9a7633,#fbedbb 35%,#c99f4b 55%,#fff4cc 75%,#936d2a)}
+body{background:radial-gradient(120% 60% at 50% 0,#17382f,#07110f 70%) fixed;min-height:100vh}
+.e{display:inline-block;width:1em;height:1em;vertical-align:-.15em;pointer-events:none;background:var(--g);-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+header{background:repeating-linear-gradient(90deg,#ffffff05 0 1px,#0000 1px 4px),linear-gradient(160deg,#1b3d35,#0a1916);border-bottom:1px solid var(--gold);box-shadow:0 10px 30px #0008}
+header .num{font-size:3.2rem;background:var(--g);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dial{border:0;font-size:34px;background:radial-gradient(circle,#0c1c19 52%,#0000 53%),repeating-conic-gradient(#f3dfa4 0 3deg,#7d5f27 3deg 12deg);box-shadow:0 0 0 4px #b8944c,0 8px 20px #000a}
+.card{border:1px solid var(--line);border-radius:14px;background:linear-gradient(170deg,#132824,#0c1a17);box-shadow:inset 0 1px #ffffff12,0 12px 28px #0006}
+h2{font-size:1.4rem;font-weight:400}
+.tile{background:linear-gradient(165deg,#183029,#0b1715);color:var(--ink);border:1px solid #3b574f;border-radius:12px;box-shadow:inset 0 1px #ffffff14,0 8px 16px #0007;font-weight:700}
+.tile>.e{font-size:44px}
+.box{background:linear-gradient(145deg,#52655f,#1e2d29 45%,#33453f)!important;border:1px solid #8a9c95;border-radius:8px;box-shadow:inset 0 0 0 5px #17251f,inset 0 0 0 6px #ffffff30,0 6px 12px #000a;position:relative}
+.box:before{content:"";position:absolute;left:3px;top:22%;bottom:22%;width:5px;background:var(--g);border-radius:2px}
+.box>.e{font-size:40px}.box.sel{box-shadow:inset 0 0 0 3px var(--gold),0 0 22px #d5b36a88}
+.box.open{background:radial-gradient(#2c4a3f,#06100e)!important;color:var(--gold);font-size:1.1rem}
+.btn{background:var(--g);color:#1d1503;border-radius:10px;font-weight:800;text-decoration:none;box-shadow:inset 0 1px #fff9,0 8px 18px #0008;margin-bottom:6px}
+.btn.alt{background:transparent;color:var(--gold);border:1px solid #8b7442;box-shadow:none}
+nav{background:#081412f5;border-top:1px solid #6f5c33}nav button{color:var(--mut);font-weight:700}nav button .e{font-size:25px;margin-bottom:3px}nav button.on{color:var(--gold);box-shadow:inset 0 2px var(--gold)}
+.panel{border:1px solid var(--gold);border-radius:18px;background:linear-gradient(170deg,#142b26,#091513);box-shadow:0 30px 60px #000}.panel h3{font-weight:400;font-size:1.6rem;margin-bottom:8px}
+select{border-radius:10px;background:#081412;color:var(--ink);border:1px solid var(--line)}
+.big{font-size:3rem}.huge{font-size:86px;line-height:1.2}
+.coin{width:140px;height:140px;position:relative;transform-style:preserve-3d;transition:transform 1.4s cubic-bezier(.2,.8,.3,1)}
+.coin b{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,#0000 56%,#5f451455 57% 59%,#0000 60%),var(--g);border:5px dashed #8a6a2b;outline:3px solid #e9cf8a;color:#4a3309;display:flex;flex-direction:column;align-items:center;justify-content:center;backface-visibility:hidden;font:1rem 'Marcellus';box-shadow:inset 0 0 14px #6b4b12}.coin b .e{font-size:56px;background:#5c410f}.coin b+b{transform:rotateY(180deg)}
+.die{width:90px;height:90px;position:relative;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(25deg);transition:transform 1.5s cubic-bezier(.2,.8,.3,1);margin:24px}
+.die div{position:absolute;inset:0;background:linear-gradient(145deg,#fffdf4,#cfc6ac);border:2px solid #c7a45c;border-radius:14px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:10px;place-items:center}
+.die i{width:16px;height:16px;border-radius:50%;background:#123b33;box-shadow:inset 0 2px 3px #000c}
+.pc{width:88px;height:126px;border-radius:10px;background:linear-gradient(160deg,#fff,#e6e0cf);color:#132824;display:inline-flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;font:2.5rem 'Marcellus';box-shadow:0 10px 18px #000a;margin:5px}
+.pc .e{background:currentColor}
+.pc.back{background:repeating-linear-gradient(45deg,#0000 0 7px,#d5b36a66 7px 8px),repeating-linear-gradient(-45deg,#123b33 0 7px,#d5b36a66 7px 8px);box-shadow:inset 0 0 0 5px #123b33,inset 0 0 0 7px #d5b36a,0 10px 18px #000a;color:#fbedbb}
+.wh{position:relative;width:250px}.wh svg{width:250px;height:250px;stroke:none;fill:initial;transition:transform 4s cubic-bezier(.12,.7,.1,1);filter:drop-shadow(0 12px 16px #000c)}
+.wh:after{content:"";position:absolute;top:-8px;left:111px;border:14px solid transparent;border-top:34px solid #fbedbb;filter:drop-shadow(0 3px 3px #000)}
+svg.chest{stroke:#d5b36a;stroke-width:2}.lid{transition:transform .5s;transform-origin:10px 36px}.op .lid{transform:rotate(-28deg)}
+.round{width:160px;height:160px;border-radius:50%;border:8px solid #b8944c;background:radial-gradient(circle at 35% 30%,#a8443c,#4d1512);color:#fff;font:1.5rem 'Marcellus';box-shadow:0 12px 24px #000a}.round.ya{background:radial-gradient(circle at 35% 30%,#3fd39a,#0b5a3e);box-shadow:0 0 40px #3fd39a}
+.time{width:100%;height:8px;background:#0006;border-radius:9px;overflow:hidden}.time i{display:block;height:100%;background:var(--g);animation:drain 8s linear forwards}@keyframes drain{to{width:0}}
+.bar{height:26px;border-radius:13px;overflow:hidden;background:#050d0b;border:1px solid #8b7442}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js" async></script>
 </head>
 <body>
-
-<div class="plate-bg"></div>
-
-<header>
-  <div class="brand">
-    <div class="brand-mark"></div>
-    <div class="brand-name">VAULT <em>GAME</em></div>
-  </div>
-  <div class="hdr-controls">
-    <button class="icon-btn" id="muteBtn" title="Sonido" aria-label="Silenciar sonido"><i class="fa-solid fa-volume-high"></i></button>
-    <div class="status-chip"><div class="status-dot"></div>EN VIVO</div>
-  </div>
-</header>
-
-<div class="main">
-
-  <div class="ledger">
-    <p class="ledger-eyebrow">Saldo acumulado</p>
-    <div class="balance-row">
-      <div class="balance-num" id="totalCredits">0</div>
-      <div class="balance-unit">créditos</div>
-    </div>
-    <div class="balance-usd"><i class="fa-solid fa-circle-dollar-to-slot"></i><span id="totalUSD">$0.0000 USD</span></div>
-  </div>
-
-  <div class="firstplay" id="firstPlayBadge">
-    <i class="fa-solid fa-calendar-check"></i>
-    <span>Primer juego registrado</span>
-    <span class="firstplay-date" id="firstPlayDate">—</span>
-  </div>
-
-  <p class="sec-label"><i class="fa-solid fa-chart-line"></i>Progreso hacia retiro</p>
-  <div class="card brass-edge progress-section"><div id="progressBars"></div></div>
-
-  <p class="sec-label"><i class="fa-solid fa-key"></i>Intentos de hoy</p>
-  <div class="card daily-card">
-    <div class="daily-top">
-      <span class="daily-title">Disponibles</span>
-      <div class="dots-row" id="attemptDots"></div>
-    </div>
-    <div class="daily-row">
-      <span class="daily-row-lbl">Ganado hoy</span>
-      <span class="daily-row-val" id="dailyEarned">0 créditos</span>
-    </div>
-  </div>
-
-  <div id="countdownSection">
-    <div class="card countdown-card">
-      <div class="countdown-title"><i class="fa-solid fa-lock"></i>Bóveda cerrada por hoy</div>
-      <div class="countdown-sub">Agotaste tus intentos. Tu progreso está guardado.</div>
-      <div class="countdown-digits" id="countdownDisplay">00<span>:</span>00<span>:</span>00</div>
-    </div>
-  </div>
-
-  <div id="gameSection">
-    <p class="sec-label"><i class="fa-solid fa-vault"></i>Selecciona 3 compartimentos</p>
-    <div class="card" style="padding:14px 12px">
-      <div class="game-grid" id="gameBoard"></div>
-      <div class="round-result" id="roundResult"></div>
-      <button class="spin-btn" id="spinBtn" disabled>
-        <i class="fa-solid fa-vault"></i>
-        <span id="spinBtnText">SELECCIONA 3 CASILLAS</span>
-      </button>
-    </div>
-
-    <div class="card sponsor-card">
-      <div class="sponsor-icon"><i class="fa-solid fa-store"></i></div>
-      <div class="sponsor-txt">
-        <div class="sponsor-title">Patrocinador del día</div>
-        <div class="sponsor-sub">Visítalo y desbloquea un intento extra</div>
-      </div>
-      <button class="sponsor-btn" id="sponsorBtn">VISITAR</button>
-    </div>
-  </div>
-
-  <p class="sec-label"><i class="fa-solid fa-wallet"></i>Tu cartera</p>
-  <div class="card wallet-card"><div class="stat-grid" id="walletGrid"></div></div>
-
-  <p class="sec-label"><i class="fa-solid fa-money-bill-transfer"></i>Retirar ganancias</p>
-  <div class="card withdraw-card">
-    <div class="amounts-grid" id="withdrawAmounts"></div>
-    <select class="method-select" id="withdrawMethod">
-      <option value="">— Método de pago —</option>
-      <option value="PayPal">PayPal</option>
-      <option value="Nequi">Nequi</option>
-      <option value="Binance">Binance Pay</option>
-      <option value="AstroPay">AstroPay</option>
-      <option value="FreeFire">Diamantes Free Fire</option>
-    </select>
-    <button class="withdraw-btn" id="withdrawBtn" disabled><i class="fa-solid fa-coins"></i> RETIRAR AHORA</button>
-  </div>
-
-  <p class="sec-label"><i class="fa-solid fa-clock-rotate-left"></i>Historial de retiros</p>
-  <div class="card history-card"><div id="historyContainer"><div class="history-empty">Sin retiros registrados</div></div></div>
-
-  <p class="sec-label"><i class="fa-solid fa-shield-halved"></i>Respaldo de progreso</p>
-  <div class="card">
-    <div class="backup-row">
-      <button class="backup-btn" id="exportBtn"><i class="fa-solid fa-download"></i>Exportar respaldo</button>
-      <button class="backup-btn" id="importBtn"><i class="fa-solid fa-upload"></i>Restaurar respaldo</button>
-    </div>
-    <input type="file" id="importFile" accept="application/json" style="display:none"/>
-    <p class="backup-note">Tu progreso se guarda automáticamente en dos almacenes distintos del navegador. Si vas a cambiar de dispositivo o borrar datos del navegador, exporta un respaldo primero — es la única copia que sobrevive a eso.</p>
-  </div>
-
-</div>
-
-<footer>© <em>VAULT GAME</em> 2026 — Todos los derechos reservados</footer>
-
-<div class="overlay" id="withdrawOverlay">
-  <div class="popup">
-    <div class="popup-icon"><i class="fa-solid fa-award"></i></div>
-    <h3 class="popup-title">CÓDIGO DE RETIRO</h3>
-    <div class="popup-sub" id="popupSubtitle">Generado exitosamente</div>
-    <div class="code-box"><div class="code-str" id="popupCode">—</div></div>
-    <div class="code-warn"><i class="fa-solid fa-triangle-exclamation"></i><span>Código de <strong>uso único</strong>. Toma captura de pantalla y envíala junto al mensaje por WhatsApp.</span></div>
-    <div class="code-detail" id="popupDetail"></div>
-    <a class="popup-btn primary" id="popupWhatsApp" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> ENVIAR A WHATSAPP</a>
-    <button class="popup-btn secondary" id="popupClose">Cancelar</button>
-  </div>
-</div>
-
-<div class="overlay" id="bonusOverlay">
-  <div class="popup" style="text-align:center">
-    <div class="popup-icon"><i class="fa-solid fa-bolt"></i></div>
-    <h3 class="popup-title">INTENTO EXTRA</h3>
-    <p style="font-size:.8rem;color:var(--muted);margin-bottom:20px;line-height:1.7">
-      Esta vuelta no tuvo premio, pero te damos <strong style="color:var(--brass)">1 intento extra</strong> para que sigas intentando.
-    </p>
-    <button class="popup-btn primary" id="bonusClose" style="background:var(--steel-dim)"><i class="fa-solid fa-bolt"></i> USAR INTENTO EXTRA</button>
-  </div>
-</div>
-
-<div class="overlay" id="restoreOverlay">
-  <div class="popup" style="text-align:center">
-    <div class="popup-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
-    <h3 class="popup-title">SE RECUPERÓ TU PROGRESO</h3>
-    <p style="font-size:.78rem;color:var(--muted);margin-bottom:20px;line-height:1.7" id="restoreMsg"></p>
-    <button class="popup-btn primary" id="restoreClose" style="background:var(--steel-dim)">ENTENDIDO</button>
-  </div>
-</div>
-
+<header><div><small>Saldo</small><div class="num" id="bal">0</div><small id="usd"></small></div><div class="dial" id="dial"></div></header>
+<main>
+<section class="view on" id="v0">
+ <div class="card"><h2>Abre 3 compartimentos</h2><p id="vinfo"></p><div class="grid" id="board"></div><button class="btn" id="open">Abrir</button></div>
+ <div class="card"><h2>Patrocinador del día</h2><p>Navega 10 segundos en su página y recibe 3 intentos extra.</p><button class="btn alt" id="spon"></button></div>
+</section>
+<section class="view" id="v1"><h2>Minijuegos</h2><p>Desbloquea cada juego visitando al patrocinador: 10 intentos cada 24 horas. Premian la mitad que los baúles.</p><div class="grid" id="games"></div></section>
+<section class="view" id="v2">
+ <div class="card"><h2>Retirar</h2><p id="today"></p><select id="amt"></select><select id="met"><option value="">Método de pago</option><option>PayPal</option><option>Nequi</option><option>Daviplata</option><option>Binance Pay</option><option>AstroPay</option><option>Diamantes Free Fire</option></select><button class="btn" id="wd">Generar código de retiro</button></div>
+ <div class="card"><h2>Historial</h2><ul id="hist"></ul></div>
+ <div class="card"><h2>Tu progreso es local</h2><p>Todo se guarda solo en este dispositivo. Si formateas el teléfono, borras los datos o eliminas la aplicación desde donde juegas, perderás todo el progreso y no se puede recuperar.</p><button class="btn alt" id="mute"></button></div>
+</section>
+</main>
+<nav id="nav"></nav>
+<div class="ov" id="ov"><div class="panel" id="panel"></div></div>
 <script>
-/* ═══════════════════════════════════════════════════════════════
-   VAULT GAME — MOTOR v4
-   Persistencia: localStorage (primario) + IndexedDB (respaldo espejo)
-   con checksum de integridad y recuperación automática.
-═══════════════════════════════════════════════════════════════ */
+const $=id=>document.getElementById(id);
 
-const SCHEMA_VERSION    = 4;
-const MAX_CREDITS       = 100000;
-const MAX_DAILY         = 1000;
-const DAILY_ATTEMPTS    = 10;
-const CREDITS_PER_CENT  = 100;
-const WHATSAPP_NUM      = '573132878955';
-const SPONSOR_URL       = 'https://omg10.com/4/11349756';
-const WITHDRAW_TARGETS  = [
-  { usd:0.50, credits:5000   },
-  { usd:1.00, credits:10000  },
-  { usd:5.00, credits:50000  },
-  { usd:10.00,credits:100000 },
+const ICO={'Coin':'coin','Money bag':'vault','Locked':'lock-key','Gem stone':'diamond','Crown':'crown-simple','Star':'star-four','Game die':'dice-five','Joker':'cards','Rock':'hand-fist','Page facing up':'hand','Scissors':'hand-peace','Wrapped gift':'treasure-chest','Ferris wheel':'poker-chip','High voltage':'lightning','Puzzle piece':'squares-four','Brain':'brain','Abacus':'calculator','Bullseye':'crosshair','Old key':'key','Video game':'game-controller','Purse':'wallet','Trophy':'trophy','Collision':'x-circle','spade':'spade','heart':'heart'};
+const E=n=>`<span class="e" style="--i:url(https://cdn.jsdelivr.net/npm/@phosphor-icons/core@2.1.1/assets/duotone/${ICO[n]}-duotone.svg)"></span>`;
+
+/* Estado: misma clave y formato que la versión anterior */
+const KEY='vaultgame_v4',MAXD=1000,today=()=>new Date().toLocaleDateString('en-CA');
+const sum=o=>{let h=0;for(const c of JSON.stringify(o))h=(h*31+c.charCodeAt(0))|0;return h.toString(36)};
+let S={totalCredits:0,history:[],dailyDate:'',muted:false,firstPlayDate:null};
+try{const r=JSON.parse(localStorage.getItem(KEY));if(r&&r.sum===sum(r.data))S={...S,...r.data}}catch(e){}
+try{localStorage.removeItem(KEY+'_backup');indexedDB.deleteDatabase('vaultgame_db')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({data:S,sum:sum(S)}))}catch(e){}};
+function daily(){if(S.dailyDate!==today())Object.assign(S,{dailyDate:today(),dailyAttempts:10,dailyEarned:0,sponsorBonusUsedToday:false,bonusAvailable:false});S.g=S.g||{};S.u=S.u||{};for(const k in S.u)if(Date.now()-S.u[k]>=864e5){delete S.u[k];delete S.g[k]}save()}
+
+/* Sonido */
+let ax;
+function snd(f,w='sine',d=.09){if(S.muted)return;try{ax=ax||new(window.AudioContext||window.webkitAudioContext)();ax.resume();f.forEach((hz,i)=>{const o=ax.createOscillator(),g=ax.createGain(),t=ax.currentTime+i*d*.8;o.type=w;o.frequency.value=hz;g.gain.setValueAtTime(.07,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ax.destination);o.start(t);o.stop(t+d)})}catch(e){}}
+const rnd=n=>Math.random()*n|0,mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const anim=(e,c)=>{e.classList.remove(c);void e.offsetWidth;e.classList.add(c)};
+const show=h=>{$('panel').innerHTML=h;$('ov').classList.add('on')},hide=()=>$('ov').classList.remove('on');
+function credit(n){n=Math.min(n,MAXD-S.dailyEarned,100000-S.totalCredits);n=Math.max(0,n);S.totalCredits+=n;S.dailyEarned+=n;S.firstPlayDate=S.firstPlayDate||new Date().toLocaleString('es-CO');save();ui();anim($('bal'),'pop');if(n&&window.confetti)confetti({colors:['#fbedbb','#d5b36a','#9a7633','#ffffff'],particleCount:40+n*2,spread:80,origin:{y:.65},zIndex:20});return n}
+
+function ui(){
+ $('bal').textContent=S.totalCredits.toLocaleString('es-CO');
+ $('usd').textContent=`$${(S.totalCredits/10000).toFixed(4)} USD`;
+ $('today').textContent=`Ganado hoy: ${S.dailyEarned} de ${MAXD} créditos (límite total diario).`;
+ $('vinfo').textContent=`Intentos restantes: ${S.dailyAttempts}. Vuelven a medianoche.`;
+ $('spon').disabled=S.sponsorBonusUsedToday;$('spon').textContent=S.sponsorBonusUsedToday?'Bono de hoy recibido':'Visitar patrocinador';
+ $('mute').textContent=S.muted?'Activar sonido':'Silenciar sonido';
+ $('amt').innerHTML=[5000,10000,50000,100000].map(c=>`<option value="${c}" ${S.totalCredits<c?'disabled':''}>$${(c/10000).toFixed(2)} (${c} créditos)</option>`).join('');
+ $('wd').disabled=S.totalCredits<5000;
+ $('hist').innerHTML=S.history.slice(0,20).map(h=>`<li>${h.amount} · ${h.method}<br>${h.code} · ${h.date}</li>`).join('')||'<li>Aún no tienes retiros.</li>';
+ [...$('games').children].forEach((b,i)=>b.querySelector('small').innerHTML=!S.u[i]?E('Locked')+' Bloqueado':S.g[i]<10?`${10-S.g[i]}/10`:`En ${Math.ceil((S.u[i]+864e5-Date.now())/36e5)} h`);
+}
+
+/* Baúles */
+let sel=[],prizes,busy;
+function board(){sel=[];busy=false;prizes=mix([25,50,100,0,0,0,0,0,0]);$('board').innerHTML='';for(let i=0;i<9;i++){const b=document.createElement('button');b.className='tile box';b.innerHTML=E('Locked');b.onclick=()=>{if(busy||S.dailyAttempts<1)return;if(sel.includes(i)){sel=sel.filter(x=>x!==i);snd([330,260])}else if(sel.length<3){sel.push(i);snd([520+i*25],'triangle')}b.classList.toggle('sel',sel.includes(i));$('open').disabled=sel.length!==3};$('board').append(b)}$('open').disabled=true}
+$('open').onclick=()=>{if(busy||S.dailyAttempts<1)return;daily();busy=true;$('open').disabled=true;S.dailyAttempts--;save();
+ $('dial').style.transform=`rotate(${rnd(900)+360}deg)`;snd([110,140,110,170,220],'square',.07);
+ sel.forEach((x,k)=>setTimeout(()=>{const b=$('board').children[x];b.className='tile box open spin';b.innerHTML=prizes[x]?E(prizes[x]>50?'Gem stone':'Coin')+'+'+prizes[x]:E('Collision')+'0';snd(prizes[x]?[500,500+prizes[x]*5]:[200,150],'triangle')},500+k*400));
+ setTimeout(()=>{const won=sel.reduce((a,x)=>a+prizes[x],0),n=credit(won);snd(n?[523,659,784,1047]:[220,185,147],n?'triangle':'sawtooth',.14);
+  const bonus=!won&&!S.bonusAvailable;if(bonus){S.bonusAvailable=true;S.dailyAttempts++;save();ui()}
+  show(`<h3>${n?'+'+n+' créditos':'Sin premio'}</h3>${bonus?'<p>Te damos 1 intento extra.</p>':''}<button class="btn" onclick="snd([440,550]);hide();board()">Continuar</button>`)},1900)};
+
+/* Patrocinador: 10 s visibles */
+function sponsor(label,onClaim){const url='https://omg10.com/4/11349756';snd([392,494,587]);
+ show(`<h3 id="sc">10 segundos</h3><p>Navega en la página del patrocinador.</p><iframe src="${url}" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="origin"></iframe><button class="btn alt" id="ext">¿No carga? Abrir en otra pestaña</button><button class="btn" id="claim" disabled>${label}</button><button class="btn alt" id="x">Cancelar</button>`);
+ let ms=0,last=Date.now(),out=false;
+ const t=setInterval(()=>{const now=Date.now();if((document.visibilityState==='hidden')===out)ms+=now-last;last=now;const left=Math.max(0,Math.ceil((10000-ms)/1000));$('sc').textContent=left?left+' segundos':'Listo';if(!left){clearInterval(t);$('claim').disabled=false;snd([660,880,990])}},250);
+ $('ext').onclick=()=>{out=true;window.open(url,'_blank','noopener')};
+ $('x').onclick=()=>{clearInterval(t);hide()};
+ $('claim').onclick=()=>{daily();hide();onClaim();ui()}}
+$('spon').onclick=()=>sponsor('Reclamar 3 intentos',()=>{if(!S.sponsorBonusUsedToday){S.sponsorBonusUsedToday=true;S.dailyAttempts+=3;save()}board()});
+
+/* Minijuegos: done(premio) */
+const btns=(el,list,fn)=>{const d=document.createElement('div');d.className='grid';d.style.gridTemplateColumns=`repeat(${Math.min(list.length,3)},1fr)`;list.forEach((t,i)=>{const b=document.createElement('button');b.className='tile';b.innerHTML=t;b.onclick=()=>{snd([350+i*70],'square',.05);fn(i,b,d)};d.append(b)});el.append(d);return d};
+const lock=d=>[...d.children].forEach(b=>b.disabled=true);
+const later=(f,ms)=>setTimeout(f,ms);
+const chest='<svg class="chest" style="width:100%;height:70px" viewBox="0 0 80 70"><path d="M10 36h60v28H10z" fill="#3a2414"/><path class="lid" d="M10 36V26Q10 10 26 10h28q16 0 16 16v10z" fill="#59371c"/><path d="M22 36v28M58 36v28" fill="none"/><path d="M33 31h14v18H33z" fill="#d5b36a"/></svg>';
+const G=[
+['Moneda','Coin',(el,done)=>{el.innerHTML=`<div class="coin" id="c"><b>${E('Crown')}CARA</b><b>${E('Star')}SELLO</b></div>`;btns(el,['Cara','Sello'],(i,b,d)=>{lock(d);const r=rnd(2);$('c').style.transform=`rotateY(${1800+r*180}deg)`;later(()=>done(r===i?25:0),1500)})}],
+['Dado','Game die',(el,done)=>{const pos=['5','19','159','1379','13579','134679'],rot=['0,0','0,180','0,90','0,-90','-90,0','90,0'];el.innerHTML='<div class="die" id="c">'+pos.map((p,n)=>{const [x,y]=['0,0','0,90','90,0','-90,0','0,-90','0,180'][n].split(',');return `<div style="transform:rotateX(${x}deg) rotateY(${y}deg) translateZ(45px)">${[...'123456789'].map(k=>p.includes(k)?'<i></i>':'<s></s>').join('')}</div>`}).join('')+'</div>';btns(el,['Par','Impar'],(i,b,d)=>{lock(d);const n=rnd(6),[x,y]=['0,0','0,-90','-90,0','90,0','0,90','0,180'][n].split(',');$('c').style.transform=`rotateX(${720+ +x}deg) rotateY(${720+ +y}deg)`;later(()=>done((n%2?0:1)===i?25:0),1600)})}],
+['Cartas','Joker',(el,done)=>{el.innerHTML=`<div><span class="pc">7${E('spade')}</span><span class="pc back" id="c">?</span></div><p>¿La próxima es mayor o menor que 7?</p>`;btns(el,['Mayor','Menor'],(i,b,d)=>{lock(d);const r=rnd(2),f=[['8','J','Q','K','A'],['2','3','4','6']][r],c=$('c');later(()=>{c.className='pc spin';c.style.color='#8e2f28';c.innerHTML=f[rnd(f.length)]+E('heart');done(r===i?25:0)},700)})}],
+['Manos','Scissors',(el,done)=>{const n=['Rock','Page facing up','Scissors'];el.innerHTML=`<div class="huge" id="r">${E('Rock')}</div><p>Elige piedra, papel o tijera</p>`;btns(el,n.map((x,k)=>E(x)+['Piedra','Papel','Tijera'][k]),(i,b,d)=>{lock(d);const r=rnd(3);anim($('r'),'shake');later(()=>{$('r').innerHTML=E(n[r]);anim($('r'),'pop');done((i-r+3)%3===1?25:i===r?12:0)},600)})}],
+['Cofres','Wrapped gift',(el,done)=>{el.innerHTML='<p>Toca el cofre del tesoro</p>';const win=rnd(3);btns(el,[chest,chest,chest],(i,b,d)=>{lock(d);const w=d.children[win];anim(b,'shake');later(()=>{b.classList.add('op');w.classList.add('op');w.insertAdjacentHTML('beforeend',E('Gem stone'));done(i===win?25:0)},500)})}],
+['Ruleta','Ferris wheel',(el,done)=>{const v=[0,12,25,0,12,50],col=['#123b33','#6e2421','#9a7633','#0b1c19','#1f5c4c','#b8903f'],pt=a=>`${120+112*Math.sin(a*Math.PI/180)} ${120-112*Math.cos(a*Math.PI/180)}`;
+ el.innerHTML='<div class="wh"><svg id="w" viewBox="0 0 240 240">'+v.map((p,k)=>`<path d="M120 120L${pt(k*60)}A112 112 0 0 1 ${pt(k*60+60)}Z" fill="${col[k]}"/><text transform="rotate(${k*60+30} 120 120)" x="120" y="45" text-anchor="middle" fill="#fff" font-size="24" font-family="Marcellus">${p}</text>`).join('')+'<circle cx="120" cy="120" r="115" fill="none" stroke="#d5b36a" stroke-width="9"/><circle cx="120" cy="120" r="115" fill="none" stroke="#fff" stroke-width="5" stroke-dasharray="1 29" stroke-linecap="round"/><circle cx="120" cy="120" r="22" fill="#d5b36a" stroke="#fff" stroke-width="5"/></svg></div>';
+ btns(el,['Girar'],(i,b,d)=>{lock(d);const r=rnd(6);$('w').style.transform=`rotate(${2160-r*60-30}deg)`;for(let k=0;k<22;k++)later(()=>snd([800-k*18],'square',.03),k*k*8);later(()=>done(v[r]),4100)})}],
+['Reflejos','High voltage',(el,done)=>{el.innerHTML='<p>Toca cuando se ponga verde</p><button class="round" id="c">Espera</button>';let go=0;const c=$('c'),t=later(()=>{if(!c.isConnected)return;go=Date.now();c.className='round ya';c.textContent='¡YA!';snd([1200,1200])},1500+rnd(2500));c.onclick=()=>{clearTimeout(t);c.disabled=true;const ms=Date.now()-go;c.textContent=go?ms+' ms':'Muy pronto';done(!go?0:ms<350?50:ms<600?25:0)}}],
+['Secuencia','Puzzle piece',(el,done)=>{el.innerHTML='<p>Repite las 4 luces</p>';const s=[0,0,0,0].map(()=>rnd(3));let k=0,ready=false;const d=btns(el,['Crown','Gem stone','Star'].map(E),(i,b,d)=>{if(!ready)return;anim(b,'pop');if(i!==s[k]){lock(d);return done(0)}if(++k===4){lock(d);done(50)}});s.forEach((n,j)=>later(()=>{if(!d.isConnected)return;const b=d.children[n];b.style.filter='brightness(2.2)';anim(b,'pop');snd([300+n*150],'sine',.25);later(()=>b.style.filter='',350);if(j===3)ready=true},600+j*600))}],
+['Parejas','Brain',(el,done)=>{el.innerHTML='<p>Halla 3 parejas con máximo 3 fallos</p>';const n=['Crown','Gem stone','Trophy'],c=mix([0,1,2,0,1,2]),q='<span class="big">?</span>';let a,fail=0,ok=0,wait;btns(el,c.map(()=>q),(i,b,d)=>{if(wait||b.disabled||a===b)return;b.innerHTML=E(n[c[i]]);anim(b,'spin');if(!a){a=b;b.dataset.i=i;return}if(c[a.dataset.i]===c[i]){a.disabled=b.disabled=true;a=null;snd([600,800]);if(++ok===3)done(50)}else{wait=1;later(()=>{a.innerHTML=b.innerHTML=q;a=null;wait=0;if(++fail===3){lock(d);done(0)}},800)}})}],
+['Cálculo','Abacus',(el,done)=>{const a=rnd(20)+5,b=rnd(9)+2,c=rnd(30),r=a*b-c,o=mix([r,r+b,r-a]),end=Date.now()+8000;el.innerHTML=`<div class="time"><i></i></div><div class="num big">${a}×${b}−${c}</div>`;btns(el,o.map(String),(i,x,d)=>{lock(d);done(o[i]===r&&Date.now()<end?25:0)})}],
+['Precisión','Bullseye',(el,done)=>{el.innerHTML=`<div class="huge">${E('Bullseye')}</div><p>Detén la marca en la franja</p><div class="bar"><i style="left:42%;width:16%;background:#18b96b"></i><i id="m" style="width:6px;background:#fff"></i></div>`;let x=0,v=2.2;const m=$('m'),t=setInterval(()=>{if(!m.isConnected)return clearInterval(t);x+=v;if(x>99||x<0)v=-v;m.style.left=x+'%'},16);btns(el,['Detener'],(i,b,d)=>{clearInterval(t);lock(d);const e=Math.abs(x-50);done(e<3?50:e<8?25:0)})}],
+['Llaves','Old key',(el,done)=>{const n=rnd(5)+5;el.innerHTML=`<p>¿Cuántas llaves viste?</p><div id="r" class="big">${E('Old key').repeat(n)}</div>`;const o=mix([n-1,n,n+1]),r=$('r');btns(el,o.map(String),(i,b,d)=>{lock(d);r.style.visibility='';done(o[i]===n?25:0)});anim(r,'pop');later(()=>r.style.visibility='hidden',1200)}]
 ];
-const LS_KEY  = 'vaultgame_v4';
-const LS_BAK  = 'vaultgame_v4_backup';
-const IDB_NAME = 'vaultgame_db';
-const IDB_STORE = 'state';
+function play(i){daily();ui();const [name,icon,fn]=G[i],close='<button class="btn alt" onclick="hide()">Cerrar</button>';
+ if(!S.u[i])return show(`<div class="huge">${E(icon)}</div><h3>${name}</h3><p>Visita al patrocinador para desbloquear 10 intentos durante 24 horas.</p><button class="btn" id="un">Ver patrocinador</button>${close}`),$('un').onclick=()=>sponsor('Desbloquear 10 intentos',()=>{S.u[i]=Date.now();S.g[i]=0;save();ui();play0(i)});
+ if(S.g[i]>=10)return show(`<h3>${name}</h3><p>Usaste tus 10 intentos. Vuelven en ${Math.ceil((S.u[i]+864e5-Date.now())/36e5)} h.</p>${close}`);
+ S.g[i]++;save();ui();snd([260+i*40,330+i*40,390+i*40],i%2?'triangle':'sine');
+ show(`<h3>${E(icon)} ${name}</h3><div class="stage" id="st"></div><p id="res"></p><button class="btn alt" id="x">Salir</button>`);
+ const st=$('st'),res=$('res');let over=false;$('x').onclick=()=>{st.innerHTML='';hide()};
+ fn(st,p=>{if(over||!st.isConnected||!st.innerHTML)return;over=true;const n=credit(p);res.innerHTML=n?`${E('Trophy')} Ganaste ${n} créditos`:p?'Llegaste al límite diario':'Sin premio';anim(st,n?'pop':'shake');snd(n?[500+i*30,650+i*30,800+i*30]:[240-i*8,180-i*5],n?'triangle':'sawtooth',.13);
+  const b=document.createElement('button');b.className='btn';b.textContent=`Jugar otra vez (${10-S.g[i]} restantes)`;b.onclick=()=>play(i);res.after(b)})}
+function play0(i){show(`<h3>${G[i][0]} desbloqueado</h3><div class="huge">${E(G[i][1])}</div><button class="btn" onclick="play(${i})">Jugar</button>`)}
+G.forEach((g,i)=>{const b=document.createElement('button');b.className='tile';b.innerHTML=E(g[1])+g[0]+'<small class="mut"></small>';b.onclick=()=>play(i);$('games').append(b)});
 
-function defaultState(){
-  return {
-    v: SCHEMA_VERSION,
-    totalCredits: 0,
-    firstPlayDate: null,
-    firstPlayTS: null,
-    dailyDate: '',
-    dailyAttempts: DAILY_ATTEMPTS,
-    dailyEarned: 0,
-    bonusAvailable: false,
-    sponsorVisitedToday: false,
-    sponsorBonusUsedToday: false,
-    muted: false,
-    history: [],
-    lastSaveTS: 0,
-  };
-}
-let STATE = defaultState();
+/* Retiro */
+$('wd').onclick=()=>{const c=+$('amt').value,m=$('met').value;if(!m||!c||S.totalCredits<c){snd([180,150],'sawtooth');return anim($('met'),'shake')}
+ const code=[...crypto.getRandomValues(new Uint8Array(12))].map(n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join(''),date=new Date().toLocaleString('es-CO'),amount='$'+(c/10000).toFixed(2);
+ S.totalCredits-=c;S.history.unshift({amount,method:m,code,date,credits:c});save();ui();snd([392,523,659,784],'sine',.15);
+ const msg=encodeURIComponent(`Hola, solicito un retiro.\nMonto: ${amount} USD\nMétodo: ${m}\nCódigo: ${code}\nFecha: ${date}\nPrimer juego: ${S.firstPlayDate||'N/A'}`);
+ show(`<h3>Código de retiro</h3><p class="num">${code}</p><p>${amount} por ${m}. Toma captura.</p><a class="btn" target="_blank" rel="noopener" href="https://wa.me/573132878955?text=${msg}" onclick="snd([700,900])">Enviar por WhatsApp</a><button class="btn alt" onclick="snd([300]);hide()">Cerrar</button>`)};
 
-/* ---- checksum (integrity guard, not security) ---- */
-function checksum(obj){
-  const s = JSON.stringify(obj);
-  let h = 0;
-  for (let i=0;i<s.length;i++){ h = (h*31 + s.charCodeAt(i)) | 0; }
-  return h.toString(36);
-}
-function wrap(state){ return { data: state, sum: checksum(state) }; }
-function unwrap(payload){
-  if (!payload || typeof payload !== 'object') return null;
-  if (!payload.data || payload.sum !== checksum(payload.data)) return null;
-  return payload.data;
-}
-
-/* ---- IndexedDB mirror ---- */
-let idb = null;
-function openIDB(){
-  return new Promise((resolve)=>{
-    if (!('indexedDB' in window)) return resolve(null);
-    const req = indexedDB.open(IDB_NAME, 1);
-    req.onupgradeneeded = () => { req.result.createObjectStore(IDB_STORE); };
-    req.onsuccess = () => resolve(req.result);
-    req.onerror = () => resolve(null);
-  });
-}
-function idbGet(){
-  return new Promise((resolve)=>{
-    if (!idb) return resolve(null);
-    try{
-      const tx = idb.transaction(IDB_STORE,'readonly');
-      const rq = tx.objectStore(IDB_STORE).get('state');
-      rq.onsuccess = () => resolve(rq.result || null);
-      rq.onerror = () => resolve(null);
-    }catch(e){ resolve(null); }
-  });
-}
-function idbSet(payload){
-  if (!idb) return;
-  try{
-    const tx = idb.transaction(IDB_STORE,'readwrite');
-    tx.objectStore(IDB_STORE).put(payload,'state');
-  }catch(e){}
-}
-
-/* ---- save: writes to localStorage primary+backup and IndexedDB mirror ---- */
-function saveState(){
-  STATE.lastSaveTS = Date.now();
-  const payload = wrap(STATE);
-  try{
-    const raw = JSON.stringify(payload);
-    localStorage.setItem(LS_KEY, raw);
-    localStorage.setItem(LS_BAK, raw);
-  }catch(e){ /* storage full or blocked — IDB mirror still attempted below */ }
-  idbSet(payload);
-}
-
-/* ---- load with fallback chain: LS primary -> LS backup -> IndexedDB -> defaults ---- */
-async function loadState(){
-  idb = await openIDB();
-
-  let recovered = null;
-  let source = null;
-
-  try{
-    const raw = localStorage.getItem(LS_KEY);
-    if (raw){ const p = unwrap(JSON.parse(raw)); if (p) { recovered = p; source='primary'; } }
-  }catch(e){}
-
-  if (!recovered){
-    try{
-      const raw = localStorage.getItem(LS_BAK);
-      if (raw){ const p = unwrap(JSON.parse(raw)); if (p) { recovered = p; source='backup'; } }
-    }catch(e){}
-  }
-
-  if (!recovered){
-    const idbPayload = await idbGet();
-    const p = unwrap(idbPayload);
-    if (p) { recovered = p; source='indexeddb'; }
-  }
-
-  if (recovered){
-    STATE = { ...defaultState(), ...recovered, v: SCHEMA_VERSION };
-    if (source !== 'primary'){
-      showRestoreNotice(source);
-    }
-  } else {
-    STATE = defaultState();
-  }
-  saveState();
-}
-
-function showRestoreNotice(source){
-  const label = source === 'backup' ? 'una copia de seguridad local' : 'el respaldo en segundo plano';
-  document.getElementById('restoreMsg').textContent =
-    `El almacenamiento principal no estaba disponible, así que restauramos tu saldo desde ${label}. No perdiste nada.`;
-  document.getElementById('restoreOverlay').classList.add('show');
-}
-document.getElementById('restoreClose').addEventListener('click', ()=>{
-  document.getElementById('restoreOverlay').classList.remove('show');
-});
-
-window.addEventListener('beforeunload', saveState);
-document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='hidden') saveState(); });
-setInterval(saveState, 15000);
-
-/* ---- manual export/import ---- */
-document.getElementById('exportBtn').addEventListener('click', ()=>{
-  const payload = wrap(STATE);
-  const blob = new Blob([JSON.stringify(payload,null,2)], {type:'application/json'});
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `vault-backup-${todayStr()}.json`;
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-  playSound('click');
-});
-document.getElementById('importBtn').addEventListener('click', ()=> document.getElementById('importFile').click());
-document.getElementById('importFile').addEventListener('change', (e)=>{
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try{
-      const payload = JSON.parse(reader.result);
-      const p = unwrap(payload);
-      if (!p) throw new Error('checksum');
-      STATE = { ...defaultState(), ...p, v: SCHEMA_VERSION };
-      checkDailyReset();
-      saveState();
-      updateUI();
-      renderBoard();
-      renderAttemptDots();
-      playSound('win');
-    }catch(err){
-      alert('El archivo de respaldo no es válido o está dañado.');
-    }
-  };
-  reader.readAsText(file);
-  e.target.value = '';
-});
-
-/* ---- date helpers ---- */
-function todayStr(){
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-function checkDailyReset(){
-  const today = todayStr();
-  if (STATE.dailyDate !== today){
-    STATE.dailyDate = today;
-    STATE.dailyAttempts = DAILY_ATTEMPTS;
-    STATE.dailyEarned = 0;
-    STATE.bonusAvailable = false;
-    STATE.sponsorVisitedToday = false;
-    STATE.sponsorBonusUsedToday = false;
-    saveState();
-  }
-}
-
-function generateCode(){
-  const U='ABCDEFGHJKLMNPQRSTUVWXYZ', L='abcdefghjkmnpqrstuvwxyz', D='0123456789';
-  const r = s => s[Math.floor(Math.random()*s.length)];
-  let mix = [...Array.from({length:4},()=>r(U)), ...Array.from({length:4},()=>r(L)), ...Array.from({length:4},()=>r(D))];
-  for (let i=mix.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [mix[i],mix[j]]=[mix[j],mix[i]]; }
-  const now = new Date();
-  return mix.join('') + String(now.getDate()).padStart(2,'0') + String(now.getMonth()+1).padStart(2,'0');
-}
-
-/* ═══ SOUND ENGINE (Web Audio, sin archivos externos) ═══ */
-let actx = null;
-function ac(){ if (!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); return actx; }
-function tone(freq, dur, type='sine', gain=0.08, delay=0){
-  if (STATE.muted) return;
-  const ctx = ac();
-  const t0 = ctx.currentTime + delay;
-  const osc = ctx.createOscillator();
-  const g = ctx.createGain();
-  osc.type = type; osc.frequency.setValueAtTime(freq, t0);
-  g.gain.setValueAtTime(0, t0);
-  g.gain.linearRampToValueAtTime(gain, t0+0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
-  osc.connect(g); g.connect(ctx.destination);
-  osc.start(t0); osc.stop(t0+dur+0.02);
-}
-function playSound(name){
-  if (STATE.muted) return;
-  try{
-    switch(name){
-      case 'select': tone(520,.08,'sine',.06); break;
-      case 'deselect': tone(340,.07,'sine',.05); break;
-      case 'flip': tone(280,.1,'triangle',.05); break;
-      case 'loss': tone(180,.22,'sine',.05); break;
-      case 'win': tone(660,.14,'sine',.07); tone(880,.16,'sine',.06,.08); break;
-      case 'bigwin': tone(660,.12,'triangle',.08); tone(880,.12,'triangle',.07,.08); tone(1100,.2,'triangle',.07,.16); break;
-      case 'megawin': tone(523,.1,'triangle',.09); tone(659,.1,'triangle',.08,.09); tone(784,.1,'triangle',.08,.18); tone(1047,.28,'triangle',.08,.27); break;
-      case 'bonus': tone(440,.1,'sine',.06); tone(660,.14,'sine',.06,.1); break;
-      case 'click': tone(400,.05,'sine',.04); break;
-      case 'withdraw': tone(392,.1,'sine',.07); tone(523,.1,'sine',.07,.1); tone(659,.18,'sine',.07,.2); break;
-      case 'lock': tone(220,.2,'sawtooth',.04); break;
-    }
-  }catch(e){}
-}
-document.getElementById('muteBtn').addEventListener('click', ()=>{
-  STATE.muted = !STATE.muted;
-  saveState();
-  updateMuteBtn();
-  if (!STATE.muted) playSound('click');
-});
-function updateMuteBtn(){
-  const btn = document.getElementById('muteBtn');
-  btn.classList.toggle('active', STATE.muted);
-  btn.innerHTML = STATE.muted ? '<i class="fa-solid fa-volume-xmark"></i>' : '<i class="fa-solid fa-volume-high"></i>';
-}
-
-/* ═══ SPONSOR (enlace directo, acción explícita del usuario) ═══
-   Integración de un slot de anuncios legítimo: reemplaza SPONSOR_URL
-   o coloca aquí la llamada a tu SDK de anuncios preferido si decides
-   sumar uno (ej. rewarded video de una red verificada). */
-document.getElementById('sponsorBtn').addEventListener('click', ()=>{
-  if (STATE.sponsorBonusUsedToday) return;
-  window.open(SPONSOR_URL, '_blank', 'noopener');
-  STATE.sponsorVisitedToday = true;
-  saveState();
-  updateSponsorBtn();
-  setTimeout(()=>{
-    if (STATE.sponsorVisitedToday && !STATE.sponsorBonusUsedToday){
-      STATE.sponsorBonusUsedToday = true;
-      bonusActive = true;
-      saveState();
-      updateSpinBtn();
-      renderAttemptDots();
-      updateSponsorBtn();
-      playSound('bonus');
-    }
-  }, 4000);
-});
-function updateSponsorBtn(){
-  const btn = document.getElementById('sponsorBtn');
-  if (STATE.sponsorBonusUsedToday){ btn.disabled = true; btn.textContent = 'BONO USADO HOY'; }
-  else if (STATE.sponsorVisitedToday){ btn.disabled = true; btn.textContent = 'PROCESANDO…'; }
-  else { btn.disabled = false; btn.textContent = 'VISITAR'; }
-}
-
-/* ═══ BOARD ═══ */
-let selectedBoxes = [];
-let boardPrizes = [];
-let revealed = false;
-let inRound = false;
-let bonusActive = false;
-
-function buildPrizes(){
-  let p = [25,50,100,0,0,0,0,0,0];
-  for (let i=p.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [p[i],p[j]]=[p[j],p[i]]; }
-  return p;
-}
-
-function renderBoard(){
-  const board = document.getElementById('gameBoard');
-  board.innerHTML = '';
-  selectedBoxes = []; boardPrizes = buildPrizes(); revealed = false; inRound = false;
-
-  for (let i=0;i<9;i++){
-    const box = document.createElement('div');
-    box.className = 'box';
-    box.dataset.index = i;
-    box.innerHTML = `
-      <div class="box-front">
-        <div class="box-icon"><i class="fa-solid fa-vault"></i></div>
-        <div class="box-num">#${String(i+1).padStart(2,'0')}</div>
-      </div>
-      <div class="box-back"><div class="box-val">—</div><div class="box-sub">—</div></div>`;
-    box.addEventListener('click', ()=> handleBoxClick(box,i));
-    board.appendChild(box);
-  }
-  updateSpinBtn();
-  const r = document.getElementById('roundResult');
-  r.textContent = ''; r.className = 'round-result';
-}
-
-function handleBoxClick(box, idx){
-  if (revealed || inRound) return;
-  if (STATE.dailyAttempts <= 0 && !bonusActive) return;
-
-  if (box.classList.contains('selected-pending')){
-    box.classList.remove('selected-pending');
-    selectedBoxes = selectedBoxes.filter(i=>i!==idx);
-    playSound('deselect');
-  } else {
-    if (selectedBoxes.length >= 3) return;
-    box.classList.add('selected-pending');
-    selectedBoxes.push(idx);
-    playSound('select');
-  }
-  updateSpinBtn();
-}
-
-function updateSpinBtn(){
-  const btn = document.getElementById('spinBtn');
-  const txt = document.getElementById('spinBtnText');
-  const hasAttempts = STATE.dailyAttempts > 0 || bonusActive;
-  const canSpin = selectedBoxes.length === 3 && hasAttempts && !revealed && !inRound;
-  btn.disabled = !canSpin;
-  btn.classList.toggle('ready', canSpin);
-  txt.textContent = selectedBoxes.length < 3 ? `SELECCIONA ${3-selectedBoxes.length} MÁS` : 'ABRIR COMPARTIMENTOS';
-}
-
-function revealBoxes(){
-  if (inRound || selectedBoxes.length !== 3) return;
-  inRound = true; revealed = true;
-
-  if (bonusActive) bonusActive = false;
-  else STATE.dailyAttempts = Math.max(0, STATE.dailyAttempts - 1);
-  saveState();
-
-  const boxes = document.querySelectorAll('.box');
-  let totalWon = 0, delay = 0;
-
-  selectedBoxes.forEach((idx,i)=>{
-    setTimeout(()=>{
-      const box = boxes[idx];
-      const prize = boardPrizes[idx];
-      const back = box.querySelector('.box-back');
-      box.classList.remove('selected-pending');
-      box.classList.add('flipped');
-      playSound('flip');
-
-      if (prize === 25){ box.classList.add('win-25'); back.querySelector('.box-val').textContent='+25'; back.querySelector('.box-sub').textContent='créditos'; totalWon+=25; }
-      else if (prize === 50){ box.classList.add('win-50'); back.querySelector('.box-val').textContent='+50'; back.querySelector('.box-sub').textContent='créditos'; totalWon+=50; }
-      else if (prize === 100){ box.classList.add('win-100'); back.querySelector('.box-val').textContent='+100'; back.querySelector('.box-sub').textContent='créditos'; totalWon+=100; }
-      else { box.classList.add('empty'); back.querySelector('.box-val').innerHTML='<i class="fa-solid fa-xmark"></i>'; back.querySelector('.box-sub').textContent='sin premio'; }
-
-      if (i === selectedBoxes.length-1) setTimeout(()=>finishRound(totalWon), 400);
-    }, delay);
-    delay += 320;
-  });
-
-  setTimeout(()=>{ boxes.forEach((b,idx)=>{ if (!selectedBoxes.includes(idx)) b.classList.add('disabled'); }); }, 40);
-}
-
-function finishRound(won){
-  const result = document.getElementById('roundResult');
-  const canAdd = STATE.dailyEarned + won <= MAX_DAILY;
-  const actual = canAdd ? won : Math.max(0, MAX_DAILY - STATE.dailyEarned);
-
-  if (actual > 0){
-    const add = Math.min(actual, MAX_CREDITS - STATE.totalCredits);
-    STATE.totalCredits = Math.min(MAX_CREDITS, STATE.totalCredits + add);
-    STATE.dailyEarned = Math.min(MAX_DAILY, STATE.dailyEarned + add);
-  }
-
-  if (!STATE.firstPlayDate){
-    STATE.firstPlayDate = new Date().toLocaleString('es-CO', { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit' });
-    STATE.firstPlayTS = Date.now();
-    renderFirstPlay();
-  }
-
-  saveState();
-  updateUI();
-
-  if (won === 0){
-    result.innerHTML = '<i class="fa-solid fa-box-archive"></i> Sin premio esta vuelta';
-    result.className = 'round-result loss';
-    playSound('loss');
-    if (!STATE.bonusAvailable){
-      STATE.bonusAvailable = true; saveState();
-      setTimeout(()=>{ document.getElementById('bonusOverlay').classList.add('show'); playSound('bonus'); }, 700);
-    }
-  } else if (won <= 25){
-    result.innerHTML = `<i class="fa-solid fa-circle-check"></i> Ganaste ${won} créditos`;
-    result.className = 'round-result win';
-    playSound('win');
-  } else if (won <= 75){
-    result.innerHTML = `<i class="fa-solid fa-medal"></i> +${won} créditos — buena jugada`;
-    result.className = 'round-result big';
-    playSound('bigwin');
-  } else {
-    result.innerHTML = `<i class="fa-solid fa-crown"></i> +${won} créditos — excelente`;
-    result.className = 'round-result mega';
-    playSound('megawin');
-  }
-
-  setTimeout(()=>{
-    renderBoard();
-    renderAttemptDots();
-    if (STATE.dailyAttempts <= 0 && !bonusActive) startCountdown();
-  }, 2000);
-}
-
-document.getElementById('bonusClose').addEventListener('click', ()=>{
-  document.getElementById('bonusOverlay').classList.remove('show');
-  bonusActive = true;
-  updateSpinBtn();
-  playSound('click');
-});
-
-/* ═══ COUNTDOWN ═══ */
-let countdownInterval = null;
-function getMsUntilMidnight(){ const now=new Date(); const mid=new Date(now); mid.setHours(24,0,0,0); return mid-now; }
-function startCountdown(){
-  document.getElementById('countdownSection').classList.add('show');
-  document.getElementById('gameSection').style.opacity = '.3';
-  document.getElementById('gameSection').style.pointerEvents = 'none';
-  document.getElementById('spinBtn').disabled = true;
-  playSound('lock');
-  if (countdownInterval) clearInterval(countdownInterval);
-  function tick(){
-    const ms = getMsUntilMidnight();
-    if (ms <= 0){ clearInterval(countdownInterval); checkDailyReset(); unlockGame(); return; }
-    const h=String(Math.floor(ms/3600000)).padStart(2,'0');
-    const m=String(Math.floor((ms%3600000)/60000)).padStart(2,'0');
-    const s=String(Math.floor((ms%60000)/1000)).padStart(2,'0');
-    document.getElementById('countdownDisplay').innerHTML = `${h}<span>:</span>${m}<span>:</span>${s}`;
-  }
-  tick(); countdownInterval = setInterval(tick,1000);
-}
-function unlockGame(){
-  document.getElementById('countdownSection').classList.remove('show');
-  document.getElementById('gameSection').style.opacity = '';
-  document.getElementById('gameSection').style.pointerEvents = '';
-  renderBoard(); renderAttemptDots(); updateUI();
-}
-
-/* ═══ WITHDRAW ═══ */
-let selectedWithdrawAmount = null;
-function renderWithdrawAmounts(){
-  const container = document.getElementById('withdrawAmounts');
-  container.innerHTML = '';
-  WITHDRAW_TARGETS.forEach(target=>{
-    const btn = document.createElement('button');
-    btn.className = 'amt-btn';
-    const enough = STATE.totalCredits >= target.credits;
-    if (!enough) btn.classList.add('locked');
-    btn.innerHTML = `$${target.usd.toFixed(2)}<span class="req">${target.credits.toLocaleString()}cr</span>`;
-    btn.addEventListener('click', ()=>{
-      if (!enough) return;
-      selectedWithdrawAmount = target;
-      document.querySelectorAll('.amt-btn').forEach(b=>b.classList.remove('selected'));
-      btn.classList.add('selected');
-      playSound('click');
-      validateWithdraw();
-    });
-    container.appendChild(btn);
-  });
-}
-function validateWithdraw(){
-  const method = document.getElementById('withdrawMethod').value;
-  const btn = document.getElementById('withdrawBtn');
-  if (!selectedWithdrawAmount || !method){ btn.disabled = true; return; }
-  btn.disabled = false;
-}
-document.getElementById('withdrawMethod').addEventListener('change', validateWithdraw);
-document.getElementById('withdrawBtn').addEventListener('click', ()=>{
-  if (!selectedWithdrawAmount) return;
-  const method = document.getElementById('withdrawMethod').value;
-  if (!method) return;
-
-  const code = generateCode();
-  const now = new Date();
-  const dateStr = now.toLocaleString('es-CO', { year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', second:'2-digit' });
-
-  document.getElementById('popupCode').textContent = code;
-  document.getElementById('popupSubtitle').textContent = `$${selectedWithdrawAmount.usd.toFixed(2)} USD vía ${method}`;
-  document.getElementById('popupDetail').innerHTML =
-    `<strong>Monto:</strong> $${selectedWithdrawAmount.usd.toFixed(2)} USD &nbsp;·&nbsp; <strong>Método:</strong> ${method}<br/>
-     <strong>Créditos:</strong> ${selectedWithdrawAmount.credits.toLocaleString()} &nbsp;·&nbsp; <strong>Fecha:</strong> ${dateStr}`;
-
-  const msg = encodeURIComponent(
-    `Hola buen día, quiero solicitar un retiro.\n\n`+
-    `Monto: $${selectedWithdrawAmount.usd.toFixed(2)} USD\n`+
-    `Método de pago: ${method}\n`+
-    `Código de retiro: ${code}\n`+
-    `Fecha de solicitud: ${dateStr}\n`+
-    `Primer juego registrado: ${STATE.firstPlayDate || 'N/A'}\n\n`+
-    `Adjunto captura de pantalla del código generado.`
-  );
-  document.getElementById('popupWhatsApp').href = `https://wa.me/${WHATSAPP_NUM}?text=${msg}`;
-
-  STATE.history.unshift({ amount:`$${selectedWithdrawAmount.usd.toFixed(2)}`, credits:selectedWithdrawAmount.credits, method, code, date:dateStr, status:'pending' });
-  STATE.totalCredits = Math.max(0, STATE.totalCredits - selectedWithdrawAmount.credits);
-
-  selectedWithdrawAmount = null;
-  document.querySelectorAll('.amt-btn').forEach(b=>b.classList.remove('selected'));
-  document.getElementById('withdrawMethod').value = '';
-  document.getElementById('withdrawBtn').disabled = true;
-
-  saveState(); updateUI(); playSound('withdraw');
-  document.getElementById('withdrawOverlay').classList.add('show');
-});
-document.getElementById('popupWhatsApp').addEventListener('click', ()=>{
-  setTimeout(()=>{ document.getElementById('withdrawOverlay').classList.remove('show'); renderHistory(); }, 500);
-});
-document.getElementById('popupClose').addEventListener('click', ()=>{
-  document.getElementById('withdrawOverlay').classList.remove('show');
-});
-
-/* ═══ RENDER ═══ */
-function renderAttemptDots(){
-  const c = document.getElementById('attemptDots'); c.innerHTML = '';
-  for (let i=0;i<DAILY_ATTEMPTS;i++){
-    const d = document.createElement('div');
-    d.className = 'dot' + (i >= STATE.dailyAttempts ? ' used' : '');
-    c.appendChild(d);
-  }
-  if (bonusActive){ const b=document.createElement('div'); b.className='dot bonus'; b.title='Intento extra'; c.appendChild(b); }
-}
-function renderProgressBars(){
-  const c = document.getElementById('progressBars'); c.innerHTML = '';
-  WITHDRAW_TARGETS.forEach(target=>{
-    const pct = Math.min(100, (STATE.totalCredits/target.credits)*100);
-    const row = document.createElement('div');
-    row.className = 'progress-row';
-    row.innerHTML = `<span class="progress-lbl">$${target.usd.toFixed(2)}</span>
-      <div class="progress-track"><div class="progress-fill${pct>=100?' complete':''}" style="width:${pct}%"></div></div>
-      <span class="progress-pct">${Math.floor(pct)}%</span>`;
-    c.appendChild(row);
-  });
-}
-function renderWalletGrid(){
-  const usd = STATE.totalCredits/CREDITS_PER_CENT/100;
-  const grid = document.getElementById('walletGrid'); grid.innerHTML = '';
-  [
-    { label:'Créditos totales', val:STATE.totalCredits.toLocaleString(), cls:'brass' },
-    { label:'Equivalente USD', val:`$${usd.toFixed(4)}`, cls:'green' },
-    { label:'Ganados hoy', val:STATE.dailyEarned.toLocaleString()+' cr', cls:'' },
-    { label:'Límite diario', val:`${MAX_DAILY.toLocaleString()} cr`, cls:'' },
-  ].forEach(s=>{
-    const el = document.createElement('div');
-    el.className = 'stat-box';
-    el.innerHTML = `<div class="stat-lbl">${s.label}</div><div class="stat-val ${s.cls}">${s.val}</div>`;
-    grid.appendChild(el);
-  });
-}
-function renderFirstPlay(){
-  const badge = document.getElementById('firstPlayBadge');
-  if (STATE.firstPlayDate){ badge.classList.add('show'); document.getElementById('firstPlayDate').textContent = STATE.firstPlayDate; }
-}
-function renderHistory(){
-  const c = document.getElementById('historyContainer');
-  if (!STATE.history || STATE.history.length === 0){ c.innerHTML = '<div class="history-empty">Sin retiros registrados</div>'; return; }
-  const list = document.createElement('div'); list.className = 'history-list';
-  STATE.history.slice(0,20).forEach(item=>{
-    const el = document.createElement('div'); el.className = 'h-item';
-    el.innerHTML = `
-      <div class="h-icon"><i class="fa-solid fa-coins"></i></div>
-      <div class="h-info"><div class="h-amount">${item.amount} — ${item.method}</div><div class="h-code">${item.code}</div></div>
-      <span class="h-status pending">enviado</span>
-      <div class="h-date">${item.date}</div>`;
-    list.appendChild(el);
-  });
-  c.innerHTML = ''; c.appendChild(list);
-}
-function updateCreditsDisplay(){
-  document.getElementById('totalCredits').textContent = STATE.totalCredits.toLocaleString();
-  document.getElementById('totalUSD').textContent = `$${(STATE.totalCredits/CREDITS_PER_CENT/100).toFixed(4)} USD`;
-  document.getElementById('dailyEarned').textContent = STATE.dailyEarned.toLocaleString() + ' créditos';
-}
-function updateUI(){
-  updateCreditsDisplay(); renderProgressBars(); renderAttemptDots();
-  renderWalletGrid(); renderWithdrawAmounts(); renderFirstPlay(); renderHistory();
-  updateMuteBtn(); updateSponsorBtn();
-}
-
-document.getElementById('spinBtn').addEventListener('click', ()=>{
-  if (selectedBoxes.length === 3 && !revealed && !inRound) revealBoxes();
-});
-
-/* ═══ INIT ═══ */
-async function init(){
-  await loadState();
-  checkDailyReset();
-  updateUI();
-  renderBoard();
-  if (STATE.dailyAttempts <= 0 && !bonusActive) startCountdown();
-}
-init();
+['Bóveda:vault','Juegos:game','Cartera:wallet'].forEach((t,i)=>{const [n,k]=t.split(':'),b=document.createElement('button');b.innerHTML=E({vault:'Money bag',game:'Video game',wallet:'Purse'}[k])+n;b.className=i?'':'on';b.onclick=()=>{daily();ui();snd([440+i*110,550+i*110],'triangle',.06);document.querySelectorAll('.view').forEach((v,j)=>v.classList.toggle('on',i===j));[...$('nav').children].forEach(x=>x.classList.toggle('on',x===b))};$('nav').append(b)});
+$('mute').onclick=()=>{S.muted=!S.muted;save();ui();snd([500,700])};
+$('amt').onchange=()=>snd([480]);$('met').onchange=()=>snd([560,640]);
+$('dial').innerHTML=E('Money bag');
+daily();board();ui();
 </script>
+<!-- ===== VAULT: 35 minutos, anti-cambio de hora y patrocinador ===== -->
+<style>
+.tm{text-align:center;border-color:#8b7442!important}
+.tm .num{font-size:3rem;line-height:1.2;color:var(--gold);font-variant-numeric:tabular-nums}
+.tm .pg{height:6px;border-radius:6px;background:#050d0b;overflow:hidden;margin:8px 0}
+.tm .pg i{display:block;height:100%;background:var(--g)}
+.ad{text-align:center}
+.ad iframe{display:block;width:100%;max-width:300px;height:auto;aspect-ratio:9/16;margin:8px auto;border-radius:12px;border:1px solid #8b7442}
+</style>
+<script>
+(()=>{
+const AD='https://uplcm.com/4/12618341',LIM=35*60*1000,TK='vault_time_v1',HTTP=location.protocol.startsWith('http');
+const KEEP=['dailyDate','dailyAttempts','dailyEarned','sponsorBonusUsedToday','bonusAvailable','g','u'];
+const day=()=>new Date(Date.now()-18e6).toISOString().slice(0,10); /* día según Colombia */
+let T={date:'',used:0,seen:0,snap:null};
+try{T={...T,...JSON.parse(localStorage.getItem(TK))}}catch(e){}
+if(T.snap)Object.assign(S,JSON.parse(T.snap)); /* deshace reinicios hechos antes de verificar la hora */
+let run=false,trusted=!HTTP,lk=false,ended=false,last=performance.now();
+const left=()=>Math.max(0,LIM-T.used);
+const put=()=>{try{localStorage.setItem(TK,JSON.stringify(T))}catch(e){}};
+const back=()=>Date.now()<T.seen-3e5;
+
+daily=function(){S.g=S.g||{};S.u=S.u||{};
+ if(!trusted||lk)return;
+ const d=day();
+ if(!T.date||d>T.date){if(T.date){T.used=0;ended=false;S.dailyDate=''}T.date=d}
+ if(!S.dailyDate||d>S.dailyDate)Object.assign(S,{dailyDate:d,dailyAttempts:10,dailyEarned:0,sponsorBonusUsedToday:false,bonusAvailable:false});
+ for(const k in S.u)if(Date.now()-S.u[k]>=864e5){delete S.u[k];delete S.g[k]}
+ T.snap=JSON.stringify(Object.fromEntries(KEEP.map(k=>[k,S[k]])));T.seen=Math.max(T.seen,Date.now());put();save()};
+
+/* Tarjeta del tiempo */
+const card=document.createElement('div');card.className='card tm';
+card.innerHTML='<h2>Tu sesión de hoy</h2><div class="num" id="left">35:00</div><div class="pg"><i id="pg"></i></div><p id="tmsg"></p><button class="btn" id="go"></button>';
+document.querySelector('main').prepend(card);
+function paint(){const l=left(),s=Math.ceil(l/1000);
+ $('left').textContent=String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+ $('pg').style.width=l/LIM*100+'%';
+ $('go').disabled=!l;$('go').textContent=!l?'Sesión completada':run?'Pausar':T.used?'Reanudar':'Iniciar mis 35 minutos';
+ $('tmsg').textContent=!l?'Tus 35 minutos de hoy terminaron. Lo que juegues ahora no suma créditos. Tu saldo está a salvo; vuelve mañana.':run?'El tiempo corre mientras tienes la página abierta.':'Tienes 35 minutos al día para sumar créditos. Puedes pausar cuando quieras.'}
+$('go').onclick=()=>{run=!run;last=performance.now();daily();paint();snd([440,660])};
+
+const fin=()=>show('<h3>Tu sesión de hoy terminó</h3><p>Completaste tus 35 minutos. Desde ahora no se suman más créditos. Tu saldo queda guardado y mañana tendrás una sesión nueva.</p><button class="btn" onclick="hide()">Entendido</button>');
+function block(){run=false;show('<h3 id="lk">Bóveda bloqueada</h3><p>La fecha u hora de tu dispositivo fue modificada y no coincide con la hora real. Activa la fecha y hora automáticas y vuelve a verificar.</p><button class="btn" id="re">Verificar de nuevo</button>');$('re').onclick=sync}
+async function sync(){
+ let real=0;
+ if(HTTP)try{const r=await fetch(location.pathname+'?_t='+Date.now(),{method:'HEAD',cache:'no-store'});real=Date.parse(r.headers.get('date'))+(+r.headers.get('age')||0)*1000||0}catch(e){}
+ const was=lk;
+ if(real){lk=Math.abs(Date.now()-real)>3e5;trusted=true;if(!lk)T.seen=Date.now()}
+ else lk=back();
+ if(lk)block();else{if(was)hide();daily();ui()}
+ paint()}
+function ok(){
+ if(lk||back()){lk=true;block();return false}
+ if(!trusted){show('<h3>Verificando la hora</h3><p>Conéctate a internet e inténtalo otra vez.</p><button class="btn" onclick="hide()">Cerrar</button>');sync();return false}
+ daily();
+ if(!left()){fin();return false}
+ if(!run){show('<h3>Tu tiempo está en pausa</h3><p>Inicia tu sesión para jugar y sumar créditos.</p><button class="btn" id="st35">Iniciar tiempo</button><button class="btn alt" onclick="hide()">Ahora no</button>');$('st35').onclick=()=>{hide();$('go').onclick()};return false}
+ return true}
+
+/* Créditos sin tope de 1000; solo cuentan con tiempo disponible */
+credit=function(n){if(lk||!left()){if(n)setTimeout(fin,2000);return 0}
+ n=Math.max(0,Math.min(n,100000-S.totalCredits));S.totalCredits+=n;S.dailyEarned+=n;S.firstPlayDate=S.firstPlayDate||new Date().toLocaleString('es-CO');save();ui();anim($('bal'),'pop');
+ if(n&&window.confetti)confetti({colors:['#fbedbb','#d5b36a','#9a7633','#ffffff'],particleCount:40+n*2,spread:80,origin:{y:.65},zIndex:20});return n};
+const ui0=ui;ui=function(){ui0();$('today').textContent=`Ganado hoy: ${S.dailyEarned} créditos.`};
+const play1=play;play=function(i){if(ok())play1(i)};
+const open1=$('open').onclick;$('open').onclick=e=>{if(ok())open1(e)};
+
+/* Patrocinador: solo se abre con el clic de la persona; cuentan 10 s fuera de la página */
+sponsor=function(label,onClaim){if(!ok())return;snd([392,494,587]);
+ show(`<h3 id="sc">Visita al patrocinador</h3><p>Toca el botón, navega 10 segundos en su página y regresa.</p><button class="btn" id="ext">Abrir página del patrocinador</button><button class="btn" id="claim" disabled>${label}</button><button class="btn alt" id="x">Cancelar</button>`);
+ let from=0,ms=0,clicked=false;
+ const vis=()=>{if(!$('claim'))return off();if(!clicked)return;
+  if(document.hidden)from=Date.now();else if(from){ms+=Date.now()-from;from=0;const l=Math.ceil((10000-ms)/1000);
+   if(l>0)$('sc').textContent=`Te faltan ${l} segundos`;else{$('sc').textContent='Listo';$('claim').disabled=false;off();snd([660,880,990])}}};
+ const off=()=>document.removeEventListener('visibilitychange',vis);
+ document.addEventListener('visibilitychange',vis);
+ $('ext').onclick=()=>{clicked=true;window.open(AD,'_blank','noopener')};
+ $('x').onclick=()=>{off();hide()};
+ $('claim').onclick=()=>{daily();hide();onClaim();ui()}};
+
+/* Anuncio 9:16 al final de la Bóveda */
+const ad=document.createElement('div');ad.className='card ad';
+ad.innerHTML=`<p>Publicidad</p><iframe src="${AD}" title="Patrocinador" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="origin"></iframe><a class="btn alt" href="${AD}" target="_blank" rel="noopener">Abrir anuncio</a>`;
+$('v0').append(ad);
+
+setInterval(()=>{const now=performance.now(),d=Math.min(now-last,1000);last=now;
+ if(lk){if(!$('lk'))block();return}
+ if(back()){lk=true;return block()}
+ if(run&&!document.hidden){T.used=Math.min(LIM,T.used+d)}
+ if(trusted)daily();
+ if(!left()){run=false;if(!ended){ended=true;fin()}}
+ paint()},500);
+document.addEventListener('visibilitychange',()=>{last=performance.now();if(!document.hidden)sync()});
+daily();ui();paint();sync();
+})();
+</script>
+
 </body>
 </html>
