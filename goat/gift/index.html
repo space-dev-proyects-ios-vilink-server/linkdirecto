@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1730c9">
+<title>JEXE Regedit · Gratis hasta el 2 de enero</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Instrument+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#1730c9;--deep:#0b1a78;--paper:#f3f4f8;--ink:#0a1030;--hot:#ff5a1f;--soft:#b9c3ff;--num:'Big Shoulders Display',Impact,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'Instrument Sans',system-ui,sans-serif;background:var(--blue);color:var(--paper);min-height:100vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;max-width:940px;margin:auto;padding:max(20px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:grid;gap:30px}
+header{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--soft)}
+header b{font:900 24px var(--num);color:var(--paper)}
+h1{font:900 clamp(40px,11vw,76px)/.95 var(--num);text-wrap:balance}
+.lead{color:var(--soft);line-height:1.55;margin-top:12px;max-width:46ch}
+.clock{display:flex;gap:10px;margin:22px 0 14px;perspective:700px}
+.unit{flex:1;max-width:130px;text-align:center;font-size:12px;color:var(--soft)}
+.pair{display:flex;gap:3px;margin-bottom:8px}
+.d{position:relative;flex:1;height:clamp(68px,19vw,112px);font:900 clamp(48px,14vw,84px)/clamp(68px,19vw,112px) var(--num);color:var(--ink);transform-style:preserve-3d}
+.d i{position:absolute;left:0;right:0;height:50%;overflow:hidden;font-style:normal;background:var(--paper);backface-visibility:hidden}
+.d i::after{content:attr(data-v);display:block;height:200%}
+.top,.ft{top:0;border-radius:8px 8px 0 0;border-bottom:1px solid #9aa2c4;transform-origin:bottom}
+.bot,.fb{bottom:0;border-radius:0 0 8px 8px;transform-origin:top;filter:brightness(.93)}
+.bot::after,.fb::after{transform:translateY(-50%)}
+.drain{height:4px;background:#ffffff2b;border-radius:4px;overflow:hidden}
+.drain i{display:block;height:100%;background:var(--hot);transform-origin:left}
+.power{display:flex;align-items:center;gap:18px}
+.gauge{width:104px;flex:none;position:relative;display:grid;place-items:center;font:900 34px var(--num)}
+.gauge svg{position:absolute;inset:0;transform:rotate(-90deg)}
+.gauge{aspect-ratio:1}
+.gauge circle{fill:none;stroke-width:9;stroke:#ffffff26}
+.gauge .v{stroke:var(--paper);stroke-dasharray:100;stroke-dashoffset:100;transition:stroke-dashoffset 1.8s .9s cubic-bezier(.2,.8,.1,1)}
+.on .gauge .v{stroke-dashoffset:30}
+.power p{color:var(--soft);font-size:14px;line-height:1.5}
+.power strong{display:block;color:var(--paper);font-size:17px}
+.play,.buy{display:block;width:100%;border:0;border-radius:14px;padding:18px;font:700 17px 'Instrument Sans',system-ui,sans-serif;text-align:center;text-decoration:none;cursor:pointer;position:relative;overflow:hidden;transition:transform .2s}
+.play{background:var(--paper);color:var(--ink)}
+.buy{background:var(--hot);color:var(--ink)}
+.buy::after{content:'';position:absolute;top:0;bottom:0;width:60px;left:-90px;background:#ffffff73;transform:skewX(-20deg);animation:shine 2.8s ease-in-out infinite}
+.play:active,.buy:active{transform:scale(.96)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+@keyframes shine{55%,100%{left:115%}}
+.stage{perspective:1000px}
+.ticket{background:var(--paper);color:var(--ink);border-radius:22px;transition:transform .25s;-webkit-mask:radial-gradient(circle at 0 var(--cut),#0000 14px,#000 15px) left/51% 100% no-repeat,radial-gradient(circle at 100% var(--cut),#0000 14px,#000 15px) right/51% 100% no-repeat;--cut:176px}
+.head{height:176px;padding:22px}
+.head h2{font:900 34px/1 var(--num)}
+.price{font:900 74px/1 var(--num);color:var(--blue);margin-top:8px}
+.price small{font:500 14px 'Instrument Sans',sans-serif;color:var(--ink);margin-left:10px}
+.body{border-top:2px dashed #b4bad3;padding:22px;line-height:1.55;font-size:15px}
+.units{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.units b{font:900 60px/1 var(--num);color:#d93d06}
+.body .buy{margin:18px 0 10px}
+.note{font-size:13px;color:#4a5275;text-align:center}
+.two{display:grid;gap:30px;align-content:start}
+@media(min-width:760px){.two{grid-template-columns:1fr 380px;gap:44px}}
+.rise{opacity:0;transform:translateY(60px) rotateX(-25deg)}
+.on .rise{opacity:1;transform:none;transition:opacity .7s var(--w),transform 1s cubic-bezier(.2,1.3,.3,1) var(--w)}
+.shutter{position:fixed;inset:0;z-index:5;display:flex;pointer-events:none}
+.shutter i{flex:1;background:var(--deep);transition:transform .8s cubic-bezier(.8,0,.15,1) calc(var(--n)*70ms)}
+.on .shutter i{transform:translateY(-101%)}
+.closing .shutter i{transform:none}
+#over{display:none;position:fixed;inset:0;z-index:6;background:var(--deep);overflow:auto;padding:32px 24px;text-align:center}
+#over>div{max-width:420px;margin:auto;display:grid;gap:16px;min-height:100%;align-content:center}
+#over h2{font:900 52px/1 var(--num)}
+.ended #over{display:block}
+.ended main,.ended .shutter{display:none}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<div class="shutter" aria-hidden="true"><i style="--n:0"></i><i style="--n:1"></i><i style="--n:2"></i><i style="--n:3"></i><i style="--n:4"></i></div>
+
+<main>
+  <header class="rise" style="--w:.35s"><b>JEXE Regedit</b><span>Versión gratuita para iOS</span></header>
+  <div class="two">
+    <div class="two" style="grid-template-columns:minmax(0,1fr)">
+      <section class="rise" style="--w:.45s">
+        <h1>Gratis hasta mañana a las 10:00 a.&nbsp;m.</h1>
+        <p class="lead">Úsalo sin pagar hasta el sábado 2 de enero a las 10:00 a.&nbsp;m. (hora de Colombia). Cuando se cumpla la hora, el archivo quedará inservible y no se podrá volver a instalar.</p>
+        <div class="clock" id="clock" role="timer"></div>
+        <div class="drain"><i id="drain"></i></div>
+      </section>
+      <section class="power rise" style="--w:.6s">
+        <div class="gauge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle class="v" cx="50" cy="50" r="44" pathLength="100"/></svg><span id="pct">0%</span></div>
+        <p><strong>Porcentajes al 70%</strong>Esta es la potencia de tu versión gratuita.</p>
+      </section>
+      <button class="play rise" style="--w:.7s" id="play">Abrir Free Fire</button>
+    </div>
+    <div class="stage rise" style="--w:.8s">
+      <article class="ticket" id="ticket">
+        <div class="head">
+          <h2>Esta versión por 1 año</h2>
+          <div class="price">$9<small>dólares (USD)</small></div>
+        </div>
+        <div class="body">
+          <div class="units"><b>27</b><span>unidades disponibles para comprar. Se van volando, así que si la quieres, sé rápido.</span></div>
+          <p>Normalmente 1 año de estos archivos cuesta más de $50 dólares.</p>
+          <a class="buy" href="https://checkout.bold.co/payment/LNK_FPZ12D6J6I" target="_blank" rel="noopener">Comprar 1 año por $9</a>
+          <p class="note">Paga con tarjeta débito, crédito o Apple Pay. En tu iPhone son 2 clics.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</main>
+
+<div id="over">
+  <div>
+    <h2>Tu versión gratuita terminó</h2>
+    <p>El tiempo gratis venció el 2 de enero a las 10:00 a.&nbsp;m. Este archivo ya no se puede usar.</p>
+    <p>Puedes adquirir la versión de 1 año por $9 dólares.</p>
+    <a class="buy" href="https://checkout.bold.co/payment/LNK_FPZ12D6J6I" target="_blank" rel="noopener">Comprar 1 año por $9</a>
+  </div>
+</div>
+
+<script>
+const END=Date.parse('2027-01-02T10:00:00-05:00'),START=Date.parse('2027-01-01T20:00:00-05:00'),KEY='jexe_gratis_0201';
+const $=id=>document.getElementById(id),body=document.body,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const expired=()=>{let s;try{s=localStorage.getItem(KEY)}catch(e){}return s==='1'||Date.now()>=END};
+
+$('clock').innerHTML=['Horas','Minutos','Segundos'].map(n=>`<div class="unit"><div class="pair">${'<div class="d"><i class="top"></i><i class="bot"></i><i class="ft"></i><i class="fb"></i></div>'.repeat(2)}</div>${n}</div>`).join('');
+const digits=[...document.querySelectorAll('.d')];
+
+function flip(el,v){
+  const old=el.dataset.n;if(old===v)return;el.dataset.n=v;
+  const [top,bot,ft,fb]=el.children;
+  const set=(e,x)=>e.dataset.v=x;
+  if(old===undefined||calm){[top,bot,ft,fb].forEach(e=>set(e,v));return}
+  set(top,v);set(bot,old);set(ft,old);set(fb,v);
+  ft.animate([{transform:'rotateX(0)'},{transform:'rotateX(-90deg)'}],{duration:250,easing:'ease-in',fill:'forwards'});
+  fb.animate([{transform:'rotateX(90deg)'},{transform:'rotateX(0)'}],{duration:250,delay:250,easing:'ease-out',fill:'both'}).onfinish=()=>{if(el.dataset.n===v)set(bot,v)};
+}
+function tick(){
+  if(expired()){
+    body.classList.add('ended');
+    try{localStorage.setItem(KEY,'1')}catch(e){}
+    return;
+  }
+  const left=END-Date.now(),s=Math.floor(left/1000);
+  [s/3600,s/60%60,s%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join('').split('').forEach((v,i)=>flip(digits[i],v));
+  $('drain').style.transform=`scaleX(${Math.min(1,left/(END-START))})`;
+  setTimeout(tick,left%1000+20);
+}
+tick();
+
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+  body.classList.add('on');
+  const t0=performance.now();
+  (function count(t){const p=Math.max(0,Math.min(1,(t-t0-900)/1800));$('pct').textContent=Math.round(70*(1-(1-p)**3))+'%';if(p<1)requestAnimationFrame(count)})(t0);
+}));
+
+$('play').onclick=()=>{
+  if(expired())return body.classList.add('ended');
+  body.classList.add('closing');
+  setTimeout(()=>location.href='freefire://',900);
+  setTimeout(()=>body.classList.remove('closing'),2200);
+};
+
+const tk=$('ticket');
+tk.addEventListener('pointermove',e=>{const r=tk.getBoundingClientRect();tk.style.transform=`rotateY(${((e.clientX-r.left)/r.width-.5)*12}deg) rotateX(${(.5-(e.clientY-r.top)/r.height)*8}deg)`});
+['pointerleave','pointerup','pointercancel'].forEach(n=>tk.addEventListener(n,()=>tk.style.transform=''));
+
+const c=$('bg'),x=c.getContext('2d');let w,h;
+const size=()=>{w=c.width=innerWidth;h=c.height=innerHeight};size();addEventListener('resize',size);
+const dots=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),z:.2+Math.random()*.8}));
+(function draw(t){
+  x.clearRect(0,0,w,h);
+  dots.forEach(d=>{
+    const y=(d.y+(calm?0:t*.00006*d.z))%1*h,px=d.x*w;
+    x.strokeStyle=`rgba(255,255,255,${d.z*.22})`;x.lineWidth=d.z*2;
+    x.beginPath();x.moveTo(px,y);x.lineTo(px,y+d.z*34);x.stroke();
+  });
+  if(!calm)requestAnimationFrame(draw);
+})(0);
+
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&expired())body.classList.add('ended')});
+</script>
+</body>
+</html>
